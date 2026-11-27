@@ -1,0 +1,6 @@
+robotframework==7.1
+robotframework-requests==0.9.7
+requests==2.34.2
+grpcio==1.85.4
+grpcio-tools==1.85.4
+protobuf==7.36.2

@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+traces/pcap/live/
+traces/pcap/scenarios/
+traces/logs/*.dlt
+results/bench/
