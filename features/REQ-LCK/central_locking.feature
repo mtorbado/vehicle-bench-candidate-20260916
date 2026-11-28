@@ -15,7 +15,7 @@ Feature: Central locking
     Given the doors are locked
     When the user sends the "/vehicle/unlock" command
     Then the command completes
-    And the doors are reported unlocked by the backend, the gateway and the Body ECU
+    And the doors are reported as unlocked by the backend, the gateway and the Body ECU within 10s
 
   @req:REQ-LCK-003 @e2e @positive @slow
   Scenario: Lock and unlock cycles never fail

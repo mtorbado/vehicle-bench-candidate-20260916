@@ -51,7 +51,7 @@ Charging start charges towards the target (outline)
     Given the bench is in factory state
     When the user requests charging start with target "${soc}" %
     Then the command completes
-    And charging is reported "CHARGING" by the backend, the gateway and the Body ECU
+    And charging is reported "CHARGING" by the backend, the gateway and the Body ECU within 10s
     And the backend reports a charging target of "${soc}" %
     And within 10 seconds the state of charge has increased by at least 1 %
 
@@ -63,4 +63,4 @@ Charging stop stops charging on all nodes (outline)
     Given charging is running with target "${soc}" %
     When the user sends the "/charging/stop" command
     Then the command completes
-    And charging is reported "IDLE" by the backend, the gateway and the Body ECU
+    And charging is reported "IDLE" by the backend, the gateway and the Body ECU within 10s

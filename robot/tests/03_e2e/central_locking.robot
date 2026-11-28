@@ -23,7 +23,7 @@ Unlock command unlocks the doors on all nodes
     Given the doors are locked
     When the user sends the "/vehicle/unlock" command
     Then the command completes
-    And the doors are reported unlocked by the backend, the gateway and the Body ECU
+    And the doors are reported as unlocked by the backend, the gateway and the Body ECU within 10s
 
 Lock and unlock cycles never fail
     [Documentation]    Intermittent behaviour is measured, never retried until green: all cycles run,

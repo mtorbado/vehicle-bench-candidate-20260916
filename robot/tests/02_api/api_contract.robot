@@ -46,7 +46,7 @@ Unknown command id returns 404
 
 Vehicle status contains all mandatory fields
     [Tags]    req:REQ-API-005    api    positive    regression
-    When the tester reads the vehicle status from the backend
+    When the tester requests the "/vehicle/status"
     Then the status contains the expected "vin"
     And the status contains "climate.active, climate.target_temp_c"
     And the status contains "charging.state, charging.soc_percent, charging.target_soc_percent"
@@ -55,7 +55,7 @@ Vehicle status contains all mandatory fields
 Vehicle status is fresh when the vehicle is connected
     [Tags]    req:REQ-API-005    api    positive    regression
     Given the vehicle is connected
-    When the tester reads the vehicle status from the backend
+    When the tester requests the "/vehicle/status"
     Then the status contains "connectivity.ecu_online" = true
     And the status contains "connectivity.report_age_s" below 10 seconds
 
