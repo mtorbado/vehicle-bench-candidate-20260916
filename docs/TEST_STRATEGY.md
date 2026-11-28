@@ -51,7 +51,7 @@ Likelihood and impact were estimated before testing; the last column says what t
 
 Techniques: boundary values and equivalence classes (set points and SOC targets, inside and outside the range,
 limits, far values, zero, negative), data-driven `Scenario Outline` / Robot templates (one row per endpoint or value),
-three-node oracle, statistical sampling for intermittent behaviour (20 lock/unlock cycles, 120 s of heartbeats),
+three-node oracle (backend, VHAL & ECU agree), statistical sampling for intermittent behaviour (20 lock/unlock cycles, 120 s of heartbeats),
 golden-reference comparison of network captures.
 
 How the suite is built: the scenarios are written in Gherkin in `features/` (source of truth, one folder per
