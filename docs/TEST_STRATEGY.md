@@ -148,25 +148,45 @@ from run to run because of RCA-005; they passed in this run and failed in others
 The same failures were seen in every local run and in the two CI runs: each RCA failed in every run that executed its
 tests (between 4 and 8 runs depending on the RCA, see its Reproducibility).
 
-**Verdict: NOT ready for vehicle testing.** 11 of the 23 requirements are not met (REQ-API-003, REQ-LCK-003,
-REQ-LCK-004, REQ-CLI-001, REQ-CLI-002, REQ-CLI-004, REQ-CHG-002, REQ-ECU-002, REQ-NET-001, REQ-LOG-001, and REQ-LOG-002
-intermittently; the REQ-API-002 and REQ-ADB-002 tests are also red, but those two requirements are met: they fail
-because of RCA-004 and RCA-002, see section 5), with two
-S2 defects open: remote charging cannot be stopped (RCA-004) and about one door command in three is reported failed
-although the doors moved (RCA-005). Three of the six defects are gateway calibration values (`command_map`,
-`door_lock_ack_timeout_ms`, `hvac_temp_quantize`), so a corrected calibration could fix them without new software;
-RCA-001 and RCA-003 need a backend change and RCA-006 a Body ECU calibration decision. KI-217 (slow heartbeats) is not
-confirmed as a defect: 4 of 59 heartbeats above 100 ms (6.8 %) in both full runs, below the 10 % of REQ-ECU-001.
+**Verdict: NOT ready for vehicle testing.**
+
+11 of the 23 requirements are not met (one of them, REQ-LOG-002, intermittently); see the "Requirement met?" column of
+section 5. The REQ-API-002 and REQ-ADB-002 tests are also red, but those two requirements are met: they fail because of
+RCA-004 and RCA-002.
+
+Two S2 defects are open: remote charging cannot be stopped (RCA-004) and about one door command in three is reported
+failed although the doors moved (RCA-005).
+
+Three of the six defects are gateway calibration values (`command_map`, `door_lock_ack_timeout_ms`,
+`hvac_temp_quantize`), so a corrected calibration could fix them without new software. RCA-001 and RCA-003 need a
+backend change and RCA-006 a Body ECU calibration decision.
+
+KI-217 (slow heartbeats) is not confirmed as a defect: 4 of 59 heartbeats above 100 ms (6.8 %) in both full runs, below
+the 10 % of REQ-ECU-001.
 
 ## 8. CI/CD
 
-`.github/workflows/validation.yml` (GitHub Actions): bench up → toolbox build → **smoke tests** (gate: if one fails the
-job is red and nothing else runs) → **the selected tests** → reports merged with `rebot` → artefact `robot-results`
-(report, log, output, xunit and the bench logs) → bench down. The selection (`.github/scripts/select_tests.sh`): a push
-or pull request that changes the bench (`env/`, `docker-compose.yml`) runs the whole suite, any other one the
-`regression` tests; the nightly schedule runs the whole suite; the manual run the scope chosen. The job is red when a
-test fails, which is the expected result with the defects of this build. Two CI runs matched the local runs test by
-test (the only difference, `Nominal flows produce no gateway errors`, is explained by RCA-005).
+`.github/workflows/validation.yml` (GitHub Actions) runs these steps:
+
+1. bench up;
+2. toolbox build;
+3. **smoke tests** (gate: if one fails the job is red and nothing else runs);
+4. **the selected tests**;
+5. reports merged with `rebot`;
+6. artefact `robot-results` (report, log, output, xunit and the bench logs);
+7. bench down.
+
+The selection (`.github/scripts/select_tests.sh`):
+
+- a push or pull request that changes the bench (`env/`, `docker-compose.yml`) runs the whole suite;
+- any other push or pull request runs the `regression` tests;
+- the nightly schedule runs the whole suite;
+- the manual run runs the scope chosen.
+
+The job is red when a test fails, which is the expected result with the defects of this build.
+
+Two CI runs matched the local runs test by test (the only difference, `Nominal flows produce no gateway errors`, is
+explained by RCA-005).
 
 ## 9. Use of AI assistance
 Tool: Claude (Opus 5.5) in the Claude desktop app. Five skills, versioned in the repository so the process
