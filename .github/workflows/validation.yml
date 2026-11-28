@@ -4,11 +4,16 @@
 # used for the local runs, with adb, tshark, Robot Framework and the gRPC tooling, attached to the vehicle network,
 # so robot/variables/bench_ci.py (service names) is used and nothing has to be installed on the runner.
 #
-# What runs:
-#   - push / pull request: tests tagged "regression" (every test except the long "slow" measurements);
-#   - nightly schedule and manual run ("Run workflow", scope "full"): the whole suite, "slow" tests included.
-# The job is red when a test fails. Red because the tests found real defects of the bench is the expected result
-# (docs/DELIVERABLES.md, "CI expectations"; defects in docs/rca/).
+# What runs, always in two stages:
+#   1. the smoke tests (tag "smoke"). If one fails the job is red and nothing else runs: without a working bench
+#      the other results would mean nothing;
+#   2. the rest, chosen by .github/scripts/select_tests.sh:
+#        - push / pull request that changes the bench (env/ or docker-compose.yml): the whole suite;
+#        - any other push / pull request: tests tagged "regression" (every test except the long "slow" ones);
+#        - nightly schedule: the whole suite;
+#        - manual run ("Run workflow"): the scope chosen (full or regression).
+# Both stages are merged with rebot into one report. The job is red when a test fails. Red because the tests found
+# real defects of the bench is the expected result (docs/DELIVERABLES.md, "CI expectations"; defects in docs/rca/).
 name: vehicle-bench-validation
 
 on:
@@ -30,6 +35,17 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0           # whole history, to compare with the previous commit or the pull request base
+
+      - name: Select the tests
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          SCOPE: ${{ inputs.scope }}
+        run: sh .github/scripts/select_tests.sh
 
       - name: Start the bench
         run: docker compose up -d --build --wait
@@ -37,31 +53,38 @@ jobs:
       - name: Build the toolbox (adb, tshark, Robot Framework)
         run: docker compose --profile tools build toolbox
 
-      - name: Select the tests
-        id: scope
-        run: |
-          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.scope }}" = "full" ]; then
-            echo "args=" >> "$GITHUB_OUTPUT"
-            echo "Running the full suite (slow tests included)"
-          else
-            echo "args=--include regression" >> "$GITHUB_OUTPUT"
-            echo "Running the regression tests (slow tests excluded)"
-          fi
-
       # The toolbox runs as root, so a folder it creates is owned by root and the runner user cannot write in it
       # later ("mkdir: Permission denied" in "Collect bench logs"). Created here first, the folders belong to the
       # runner user; Robot (root) can still write its reports inside them.
       - name: Create the results folders
         run: mkdir -p results/bench
 
-      - name: Run the Robot Framework suite
+      - name: Run the smoke tests (gate)
         run: |
           docker compose run --rm -T toolbox robot \
             --variablefile robot/variables/bench_ci.py \
-            --outputdir results \
-            --xunit xunit.xml \
+            --outputdir results --output smoke.xml --log NONE --report NONE \
+            --include smoke \
+            robot/tests
+
+      - name: Run the ${{ steps.scope.outputs.scope }} tests
+        run: |
+          docker compose run --rm -T toolbox robot \
+            --variablefile robot/variables/bench_ci.py \
+            --outputdir results --output rest.xml --log NONE --report NONE \
+            --exclude smoke \
             ${{ steps.scope.outputs.args }} \
             robot/tests
+
+      - name: Merge the reports
+        if: always()
+        run: |
+          parts=""
+          for f in smoke rest; do [ -f "results/$f.xml" ] && parts="$parts results/$f.xml"; done
+          if [ -z "$parts" ]; then echo "no Robot output to merge"; exit 0; fi
+          docker compose run --rm -T toolbox rebot --nostatusrc --name Tests \
+            --outputdir results --output output.xml --log log.html --report report.html --xunit xunit.xml \
+            $parts
 
       - name: Collect bench logs
         if: always()

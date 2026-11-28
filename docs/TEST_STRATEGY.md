@@ -154,11 +154,13 @@ confirmed as a defect: 4 of 59 heartbeats above 100 ms (6.8 %) in both full runs
 
 ## 8. CI/CD
 
-`.github/workflows/validation.yml` (GitHub Actions): bench up → toolbox build → Robot inside the toolbox → artefact
-`robot-results` (report, log, output, xunit and the bench logs) → bench down. Push / pull request run the 26
-`regression` tests; the nightly schedule and the manual run execute the whole suite (28). The job is red when a test
-fails, which is the expected result with the defects of this build. Two CI runs matched the local runs test by test
-(the only difference, `Nominal flows produce no gateway errors`, is explained by RCA-005).
+`.github/workflows/validation.yml` (GitHub Actions): bench up → toolbox build → **smoke tests** (gate: if one fails the
+job is red and nothing else runs) → **the selected tests** → reports merged with `rebot` → artefact `robot-results`
+(report, log, output, xunit and the bench logs) → bench down. The selection (`.github/scripts/select_tests.sh`): a push
+or pull request that changes the bench (`env/`, `docker-compose.yml`) runs the whole suite, any other one the
+`regression` tests; the nightly schedule runs the whole suite; the manual run the scope chosen. The job is red when a
+test fails, which is the expected result with the defects of this build. Two CI runs matched the local runs test by
+test (the only difference, `Nominal flows produce no gateway errors`, is explained by RCA-005).
 
 ## 9. Use of AI assistance
 Tool: Claude (Opus 5.5) in the Claude desktop app. Five skills, versioned in the repository so the process
