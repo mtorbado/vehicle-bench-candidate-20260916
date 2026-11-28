@@ -1,0 +1,16 @@
+# GET http://localhost:8001/openapi.json (backend CVB_API_1.8.3), taken 2026-11-28T12:40:11Z
+# Command: curl -s http://localhost:8001/openapi.json
+# Excerpt: what the published contract says about door commands, their outcome and timing.
+
+paths./vehicle/lock.post: description='Lock all doors (central locking).' responses=['200', '401', '422', '503']
+paths./vehicle/unlock.post: description='Unlock all doors.' responses=['200', '422']
+components.schemas.CommandRecord.properties.reason: {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Reason"}
+components.schemas.CommandRecord.properties.elapsed_ms: {"anyOf": [{"type": "integer"}, {"type": "null"}], "title": "Elapsed Ms"}
+Occurrences in the whole document: "ECU_TIMEOUT" 0, "timeout" 0, "deadline" 0.
+
+Contract: the contract does not cover timing nor the possible reasons: reason is a free string, no deadline or
+actuation time is documented, ECU_TIMEOUT is not mentioned. The only timing source is docs/REQUIREMENTS.md
+(REQ-LCK-003: door actuation takes up to 1 s; REQ-NET-001: deadlines shall accommodate it).
+Observed (RCA-005): the gateway uses deadline_ms=600 and reports FAILED / ECU_TIMEOUT for actuations of 599-795 ms,
+which the Body ECU completes anyway. Finding: the API gives the app no way to know that a FAILED door command may
+still have moved the doors.

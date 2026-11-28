@@ -1,0 +1,41 @@
+# DLT lines of the 3 FAILED commands of the RCA-005 curl reproduction (lock 938cea2a, unlock 57e382d4, unlock b42d2ef0),
+# Body ECU and gateway, time ordered. Command: grep -h 'req=<id>' traces/logs/{tcu,body_ecu}.dlt | sort
+
+## req=938cea2a
+2026-11-28T14:31:55.255972Z 033865.447 CLD1 API  CMD  INFO  0x3E85 dispatching to vehicle req=938cea2a-bbb7-4c6e-879e-200ace949307 command=LOCK tcu=http://ecu-gateway:8081
+2026-11-28T14:31:55.268420Z 033867.789 TCU1 TCU  CMD  INFO  0x90DF remote command received req=938cea2a-bbb7-4c6e-879e-200ace949307 command=LOCK params={}
+2026-11-28T14:31:55.269015Z 033867.790 TCU1 TCU  GRPC INFO  0x90E0 SetDoorLock -> req=938cea2a-bbb7-4c6e-879e-200ace949307 deadline_ms=600 peer=body-ecu:50051
+2026-11-28T14:31:55.269955Z 033865.461 CLD1 API  CMD  INFO  0x3E86 accepted by tcu req=938cea2a-bbb7-4c6e-879e-200ace949307 tcu_result=QUEUED queue_depth=1
+2026-11-28T14:31:55.269992Z 033869.705 BCM4 BODY LOCK INFO  0x237F SetDoorLock received req=938cea2a-bbb7-4c6e-879e-200ace949307 action=LOCK actuation_ms=795
+2026-11-28T14:31:55.873893Z 033870.309 BCM4 BODY LOCK WARN  0x2381 requester cancelled the stream, actuation continues req=938cea2a-bbb7-4c6e-879e-200ace949307 action=LOCK
+2026-11-28T14:31:55.874118Z 033868.395 TCU1 TCU  GRPC ERROR 0x90E3 SetDoorLock failed req=938cea2a-bbb7-4c6e-879e-200ace949307 grpc_code=DEADLINE_EXCEEDED elapsed_ms=605 detail=Deadline Exceeded
+2026-11-28T14:31:55.875944Z 033868.397 TCU1 TCU  CMD  ERROR 0x90E4 command finished req=938cea2a-bbb7-4c6e-879e-200ace949307 command=LOCK result=FAILED reason=ECU_TIMEOUT elapsed_ms=606
+2026-11-28T14:31:55.885748Z 033866.077 CLD1 API  TLM  ERROR 0x3E89 command result req=938cea2a-bbb7-4c6e-879e-200ace949307 status=FAILED reason=ECU_TIMEOUT elapsed_ms=606
+2026-11-28T14:31:55.888645Z 033868.410 TCU1 TCU  CLD  DEBUG 0x90E5 result reported to backend req=938cea2a-bbb7-4c6e-879e-200ace949307 http=204
+2026-11-28T14:31:56.065911Z 033870.501 BCM4 BODY LOCK INFO  0x2384 SetDoorLock done req=938cea2a-bbb7-4c6e-879e-200ace949307 doors_locked=True elapsed_ms=795
+
+## req=57e382d4
+2026-11-28T14:31:59.998117Z 033870.190 CLD1 API  CMD  INFO  0x3E99 dispatching to vehicle req=57e382d4-bdb6-421f-ba2b-762ea11e0ef7 command=UNLOCK tcu=http://ecu-gateway:8081
+2026-11-28T14:32:00.012244Z 033872.533 TCU1 TCU  CMD  INFO  0x90F9 remote command received req=57e382d4-bdb6-421f-ba2b-762ea11e0ef7 command=UNLOCK params={}
+2026-11-28T14:32:00.012984Z 033872.534 TCU1 TCU  GRPC INFO  0x90FA SetDoorLock -> req=57e382d4-bdb6-421f-ba2b-762ea11e0ef7 deadline_ms=600 peer=body-ecu:50051
+2026-11-28T14:32:00.014155Z 033870.206 CLD1 API  CMD  INFO  0x3E9A accepted by tcu req=57e382d4-bdb6-421f-ba2b-762ea11e0ef7 tcu_result=QUEUED queue_depth=1
+2026-11-28T14:32:00.014608Z 033874.450 BCM4 BODY LOCK INFO  0x238B SetDoorLock received req=57e382d4-bdb6-421f-ba2b-762ea11e0ef7 action=UNLOCK actuation_ms=616
+2026-11-28T14:32:00.616341Z 033875.051 BCM4 BODY LOCK WARN  0x238D requester cancelled the stream, actuation continues req=57e382d4-bdb6-421f-ba2b-762ea11e0ef7 action=UNLOCK
+2026-11-28T14:32:00.616867Z 033873.138 TCU1 TCU  GRPC ERROR 0x90FE SetDoorLock failed req=57e382d4-bdb6-421f-ba2b-762ea11e0ef7 grpc_code=DEADLINE_EXCEEDED elapsed_ms=603 detail=Deadline Exceeded
+2026-11-28T14:32:00.619183Z 033873.140 TCU1 TCU  CMD  ERROR 0x90FF command finished req=57e382d4-bdb6-421f-ba2b-762ea11e0ef7 command=UNLOCK result=FAILED reason=ECU_TIMEOUT elapsed_ms=605
+2026-11-28T14:32:00.627416Z 033870.819 CLD1 API  TLM  ERROR 0x3E9D command result req=57e382d4-bdb6-421f-ba2b-762ea11e0ef7 status=FAILED reason=ECU_TIMEOUT elapsed_ms=605
+2026-11-28T14:32:00.630404Z 033873.152 TCU1 TCU  CLD  DEBUG 0x9100 result reported to backend req=57e382d4-bdb6-421f-ba2b-762ea11e0ef7 http=204
+2026-11-28T14:32:00.632458Z 033875.067 BCM4 BODY LOCK INFO  0x238E SetDoorLock done req=57e382d4-bdb6-421f-ba2b-762ea11e0ef7 doors_locked=False elapsed_ms=617
+
+## req=b42d2ef0
+2026-11-28T14:32:09.517261Z 033879.709 CLD1 API  CMD  INFO  0x3EC0 dispatching to vehicle req=b42d2ef0-b43e-4971-bb5a-cd6de43443f0 command=UNLOCK tcu=http://ecu-gateway:8081
+2026-11-28T14:32:09.530054Z 033882.051 TCU1 TCU  CMD  INFO  0x912D remote command received req=b42d2ef0-b43e-4971-bb5a-cd6de43443f0 command=UNLOCK params={}
+2026-11-28T14:32:09.530949Z 033882.052 TCU1 TCU  GRPC INFO  0x912E SetDoorLock -> req=b42d2ef0-b43e-4971-bb5a-cd6de43443f0 deadline_ms=600 peer=body-ecu:50051
+2026-11-28T14:32:09.532029Z 033879.724 CLD1 API  CMD  INFO  0x3EC1 accepted by tcu req=b42d2ef0-b43e-4971-bb5a-cd6de43443f0 tcu_result=QUEUED queue_depth=1
+2026-11-28T14:32:09.532072Z 033883.967 BCM4 BODY LOCK INFO  0x23A0 SetDoorLock received req=b42d2ef0-b43e-4971-bb5a-cd6de43443f0 action=UNLOCK actuation_ms=776
+2026-11-28T14:32:10.134507Z 033884.570 BCM4 BODY LOCK WARN  0x23A1 requester cancelled the stream, actuation continues req=b42d2ef0-b43e-4971-bb5a-cd6de43443f0 action=UNLOCK
+2026-11-28T14:32:10.136346Z 033882.658 TCU1 TCU  GRPC ERROR 0x912F SetDoorLock failed req=b42d2ef0-b43e-4971-bb5a-cd6de43443f0 grpc_code=DEADLINE_EXCEEDED elapsed_ms=605 detail=Deadline Exceeded
+2026-11-28T14:32:10.141402Z 033882.663 TCU1 TCU  CMD  ERROR 0x9130 command finished req=b42d2ef0-b43e-4971-bb5a-cd6de43443f0 command=UNLOCK result=FAILED reason=ECU_TIMEOUT elapsed_ms=606
+2026-11-28T14:32:10.150386Z 033880.342 CLD1 API  TLM  ERROR 0x3EC4 command result req=b42d2ef0-b43e-4971-bb5a-cd6de43443f0 status=FAILED reason=ECU_TIMEOUT elapsed_ms=606
+2026-11-28T14:32:10.153381Z 033882.675 TCU1 TCU  CLD  DEBUG 0x9131 result reported to backend req=b42d2ef0-b43e-4971-bb5a-cd6de43443f0 http=204
+2026-11-28T14:32:10.309188Z 033884.744 BCM4 BODY LOCK INFO  0x23A3 SetDoorLock done req=b42d2ef0-b43e-4971-bb5a-cd6de43443f0 doors_locked=False elapsed_ms=777

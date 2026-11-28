@@ -1,0 +1,13 @@
+# GET http://localhost:8001/openapi.json (backend CVB_API_1.8.3), taken 2026-11-28T12:40:11Z
+# Command: curl -s http://localhost:8001/openapi.json
+# Excerpt: what the published contract says that unlocking does.
+
+paths./vehicle/unlock.post: description='Unlock all doors.'
+paths./vehicle/lock.post:   description='Lock all doors (central locking).'
+paths./climate/stop.post:   description='Stop HVAC pre-conditioning.'
+
+Contract: unlock is documented only as "Unlock all doors."; no side effect on climate is documented, and stopping
+the climate has its own endpoint (/climate/stop). docs/REQUIREMENTS.md REQ-LCK-004: lock/unlock shall not modify the
+climate or charging state.
+Observed (RCA-006): unlocking ends the climate pre-conditioning ("pre-conditioning ended ... reason=door_unlock
+cal=hvac_reset_on_door_unlock" on the Body ECU); locking again does not restore it.

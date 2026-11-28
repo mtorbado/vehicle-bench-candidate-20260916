@@ -1,0 +1,20 @@
+# Robot run of 2026-11-28T14:26:32Z (toolbox, bench_ci.py): robot/tests/03_e2e/central_locking.robot, from results/e2e/output.xml
+# Test: 'Lock and unlock cycles never fail' (req:REQ-LCK-003, slow): 20 cycles = 40 commands, measured, never retried.
+# WARN logged by the step 'the failed commands are listed with the Body ECU door state' and the final failure:
+
+13 of 40 lock/unlock commands not COMPLETED:
+cycle 1 /vehicle/unlock req=d954b383-a7cb-4dad-aa9e-828d0fed6f13 status=FAILED reason=ECU_TIMEOUT body_ecu_doors_locked=False executed_anyway=True
+cycle 1 /vehicle/lock req=f48527e4-8a9f-47a2-b231-a3aa8f3482c2 status=FAILED reason=ECU_TIMEOUT body_ecu_doors_locked=True executed_anyway=True
+cycle 4 /vehicle/unlock req=330babbb-6cc7-4023-81a5-dc8019888593 status=FAILED reason=ECU_TIMEOUT body_ecu_doors_locked=False executed_anyway=True
+cycle 5 /vehicle/unlock req=c8bad09c-d296-4478-9977-cd907c37785e status=FAILED reason=ECU_TIMEOUT body_ecu_doors_locked=False executed_anyway=True
+cycle 7 /vehicle/unlock req=ce11293f-3cb9-458b-aae7-ae94dd1b4232 status=FAILED reason=ECU_TIMEOUT body_ecu_doors_locked=False executed_anyway=True
+cycle 9 /vehicle/unlock req=16d624b5-800b-40c0-8417-65737fb270d9 status=FAILED reason=ECU_TIMEOUT body_ecu_doors_locked=False executed_anyway=True
+cycle 9 /vehicle/lock req=47aec136-3594-4464-b5a4-0790c05476c9 status=FAILED reason=ECU_TIMEOUT body_ecu_doors_locked=True executed_anyway=True
+cycle 10 /vehicle/lock req=53b6e198-414c-4e4b-b648-d602e6a40e0f status=FAILED reason=ECU_TIMEOUT body_ecu_doors_locked=True executed_anyway=True
+cycle 12 /vehicle/lock req=e8cd1702-2ec3-4c76-b111-bcc7a0b755a8 status=FAILED reason=ECU_TIMEOUT body_ecu_doors_locked=True executed_anyway=True
+cycle 13 /vehicle/lock req=d72bfe4b-9493-40ed-8b97-0e59b3cefc89 status=FAILED reason=ECU_TIMEOUT body_ecu_doors_locked=True executed_anyway=True
+cycle 16 /vehicle/lock req=c987aedc-0e05-4427-bf61-2bb68c373b09 status=FAILED reason=ECU_TIMEOUT body_ecu_doors_locked=True executed_anyway=True
+cycle 18 /vehicle/unlock req=ce16ce53-b230-45ea-9f73-ab375395046f status=FAILED reason=ECU_TIMEOUT body_ecu_doors_locked=False executed_anyway=True
+cycle 20 /vehicle/unlock req=085a257a-0327-468a-9ba2-738f27b551a9 status=FAILED reason=ECU_TIMEOUT body_ecu_doors_locked=False executed_anyway=True
+
+Test failure: 13 of 40 lock/unlock commands not COMPLETED: 13 != 0

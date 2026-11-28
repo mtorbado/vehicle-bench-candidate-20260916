@@ -6,7 +6,7 @@
 | Severity | S2 function lost: remote charging cannot be stopped, and the app is never told (the command stays `ACCEPTED`) |
 | Component suspected | gateway (TCU-GW-2): command dispatch table (name of the charging stop command) |
 | Detected by | `02_api/api_contract.robot` › `Command endpoint returns the accepted contract and reaches final status`<br>`03_e2e/charging.robot` › `Charging stop stops charging on all nodes`<br>`04_diagnostics/body_ecu_interaction.robot` › `Gateway forwards every command exactly once` |
-| Reproducibility | always: failed in 1 of 1 runs (last run 2026-11-28T14:10:09: FAIL) |
+| Reproducibility | always: failed in 2 of 2 runs (last run 2026-11-28T14:26:32: FAIL) |
 | Build | TCU_GW2_SW_4.12.0, CVB_API_1.8.3, BCM4_SW_2.7.1 |
 
 ## 1. Observed behaviour
@@ -177,4 +177,5 @@ Appended by `update_rca_reproducibility.py` (skill `record-rca`); do not edit by
 | Run (runner clock) | Where | Test | Result | Failed rows |
 |---|---|---|---|---|
 | 2026-11-28T14:10:09 | toolbox | `02_api/api_contract.robot` › Command endpoint returns the accepted contract and reaches final status | FAIL | 1 of 6 |
+| 2026-11-28T14:26:32 | toolbox | `03_e2e/charging.robot` › Charging stop stops charging on all nodes | FAIL | 5 of 5 |
 <!-- run-history:end -->

@@ -1,0 +1,25 @@
+# DLT lines of the RCA-006 curl reproduction (climate start 8f9b20f8, unlock fe049b7f, lock 769f337d), Body ECU and gateway.
+# Command: awk '$1 >= "2026-11-28T14:32:25" && $1 <= "2026-11-28T14:32:45.4"' traces/logs/{body_ecu,tcu}.dlt | grep -E 'BCM4 BODY (LOCK|HVAC)|TCU  CMD|TCU  SYNC' | sort
+
+2026-11-28T14:32:25.092094Z 033897.613 TCU1 TCU  CMD  INFO  0x916E remote command received req=8f9b20f8-f0e1-49e2-96f5-445744913fa5 command=CLIMATE_START params={"target_temp_c":22.0}
+2026-11-28T14:32:25.093744Z 033899.529 BCM4 BODY HVAC INFO  0x23BA SetClimate received req=8f9b20f8-f0e1-49e2-96f5-445744913fa5 action=CLIMATE_START target_raw=44
+2026-11-28T14:32:25.143141Z 033899.578 BCM4 BODY HVAC INFO  0x23BB SetClimate done req=8f9b20f8-f0e1-49e2-96f5-445744913fa5 active=True target_raw=44
+2026-11-28T14:32:25.144179Z 033897.665 TCU1 TCU  CMD  INFO  0x9172 command finished req=8f9b20f8-f0e1-49e2-96f5-445744913fa5 command=CLIMATE_START result=COMPLETED reason=OK elapsed_ms=51
+2026-11-28T14:32:25.148483Z 033897.670 TCU1 TCU  SYNC INFO  0x9174 body state changed seq=1 door_lock=1 hvac_on=1 hvac_set=22.0 chg=IDLE soc=42
+2026-11-28T14:32:25.593606Z 033898.115 TCU1 TCU  SYNC DEBUG 0x9176 body state unchanged seq=1
+2026-11-28T14:32:30.605820Z 033903.127 TCU1 TCU  SYNC INFO  0x917C body state changed seq=6 door_lock=1 hvac_on=1 hvac_set=22.0 chg=IDLE soc=42
+2026-11-28T14:32:31.199041Z 033903.720 TCU1 TCU  CMD  INFO  0x917E remote command received req=fe049b7f-44ea-4955-8a59-edff7cbd8391 command=UNLOCK params={}
+2026-11-28T14:32:31.200654Z 033905.636 BCM4 BODY LOCK INFO  0x23C0 SetDoorLock received req=fe049b7f-44ea-4955-8a59-edff7cbd8391 action=UNLOCK actuation_ms=515
+2026-11-28T14:32:31.716897Z 033906.152 BCM4 BODY HVAC INFO  0x23C1 pre-conditioning ended req=fe049b7f-44ea-4955-8a59-edff7cbd8391 reason=door_unlock cal=hvac_reset_on_door_unlock
+2026-11-28T14:32:31.718411Z 033906.153 BCM4 BODY LOCK INFO  0x23C2 SetDoorLock done req=fe049b7f-44ea-4955-8a59-edff7cbd8391 doors_locked=False elapsed_ms=517
+2026-11-28T14:32:31.723153Z 033904.244 TCU1 TCU  CMD  INFO  0x9181 command finished req=fe049b7f-44ea-4955-8a59-edff7cbd8391 command=UNLOCK result=COMPLETED reason=OK elapsed_ms=523
+2026-11-28T14:32:31.742906Z 033904.264 TCU1 TCU  SYNC INFO  0x9183 body state changed seq=8 door_lock=0 hvac_on=0 hvac_set=22.0 chg=IDLE soc=42
+2026-11-28T14:32:35.630492Z 033908.152 TCU1 TCU  SYNC DEBUG 0x9188 body state unchanged seq=8
+2026-11-28T14:32:38.274334Z 033910.795 TCU1 TCU  CMD  INFO  0x918B remote command received req=769f337d-58bc-4e48-8715-1108aff9858f command=LOCK params={}
+2026-11-28T14:32:38.275829Z 033912.711 BCM4 BODY LOCK INFO  0x23C5 SetDoorLock received req=769f337d-58bc-4e48-8715-1108aff9858f action=LOCK actuation_ms=360
+2026-11-28T14:32:38.636941Z 033913.072 BCM4 BODY LOCK INFO  0x23C6 SetDoorLock done req=769f337d-58bc-4e48-8715-1108aff9858f doors_locked=True elapsed_ms=361
+2026-11-28T14:32:38.643217Z 033911.164 TCU1 TCU  CMD  INFO  0x918E command finished req=769f337d-58bc-4e48-8715-1108aff9858f command=LOCK result=COMPLETED reason=OK elapsed_ms=367
+2026-11-28T14:32:38.662857Z 033911.184 TCU1 TCU  SYNC INFO  0x9190 body state changed seq=9 door_lock=1 hvac_on=0 hvac_set=22.0 chg=IDLE soc=42
+2026-11-28T14:32:40.652837Z 033913.174 TCU1 TCU  SYNC DEBUG 0x9193 body state unchanged seq=9
+2026-11-28T14:32:45.377531Z 033917.899 TCU1 TCU  CMD  WARN  0x9198 bench reset requested
+2026-11-28T14:32:45.380607Z 033917.902 TCU1 TCU  SYNC INFO  0x9199 body state changed seq=0 door_lock=1 hvac_on=0 hvac_set=22.0 chg=IDLE soc=42
