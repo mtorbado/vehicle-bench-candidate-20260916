@@ -6,6 +6,7 @@ Documentation     Single entry point imported by every suite in robot/tests: all
 ...               of a Gherkin step (Robot strips the Given/When/Then/And/But prefix before matching).
 Resource          steps/bench_steps.resource
 Resource          steps/command_steps.resource
+Resource          steps/vehicle_steps.resource
 
 
 *** Keywords ***

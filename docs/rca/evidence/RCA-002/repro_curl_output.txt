@@ -1,0 +1,13 @@
+# Output of: BACKEND=http://localhost:8001 sh docs/rca/evidence/RCA-002/repro_curl.sh   (host, run by the tester, 2026-11-28 13:13:37Z)
+# Copied from the terminal (the script prints to stdout only).
+== 1. reset the bench (factory state)
+{"result":"OK","tcu":{"result":"OK"},"server_time":"2026-11-28T13:13:37.306Z"}
+== 2. POST /climate/start with target_temp_c=22.5 (inside [16.0, 28.0], half degree)
+{"request_id":"d06a52f5-96aa-416b-bcc2-c24d008ba5dc","command":"CLIMATE_START","status":"ACCEPTED","submitted_at":"2026-11-28T13:13:43.333Z","message":"command queued on vehicle; poll /vehicle/commands/{request_id}"}
+HTTP 200
+== 3. gateway VHAL mirror (what the vehicle applied): HVAC_TEMPERATURE_SET
+"HVAC_TEMPERATURE_SET": 22.0
+== 4. backend status (what the app shows): climate.target_temp_c
+"climate":{"active":true,"target_temp_c":22.5,"cabin_temp_c":21.5}
+== 5. reset the bench again
+{"result":"OK","tcu":{"result":"OK"},"server_time":"2026-11-28T13:13:49.446Z"}

@@ -6,7 +6,7 @@
 | Severity | S3 degraded: the user gets a different temperature than requested, and the app is told the command succeeded |
 | Component suspected | backend: `/climate/start` is bound to a legacy body schema without range limits; gateway and Body ECU do not report the problem either |
 | Detected by | `02_api/climate.robot` › `Climate set point outside the allowed range is rejected` |
-| Reproducibility | always: failed in 2 of 2 runs (last run 2026-11-28T12:17:42: FAIL) |
+| Reproducibility | always: failed in 3 of 3 runs (last run 2026-11-28T12:59:54: FAIL) |
 | Build | TCU_GW2_SW_4.12.0, CVB_API_1.8.3, BCM4_SW_2.7.1 |
 
 ## 1. Observed behaviour
@@ -55,7 +55,9 @@ TEMP=-5 sh docs/rca/evidence/RCA-001/repro_curl.sh                 # any other v
 ```
 
 Run on 2026-11-28 12:40:42Z (host): HTTP 200, `request_id` `c5919332-70f6-48da-aa87-c2a66befda25`, command
-`COMPLETED / OK` ([evidence/RCA-001/repro_curl_output.txt](evidence/RCA-001/repro_curl_output.txt)).
+`COMPLETED / OK`. Run again on 13:39:16Z (host): same result, `request_id` `afa9fbcd-2ec6-4a03-a2c3-479f3df79ce2`
+(both runs in [evidence/RCA-001/repro_curl_output.txt](evidence/RCA-001/repro_curl_output.txt), DLT lines of both in
+[evidence/RCA-001/dlt_curl_repro.txt](evidence/RCA-001/dlt_curl_repro.txt)). 2 of 2 manual reproductions.
 
 ## 3. Evidence
 
@@ -157,13 +159,14 @@ Causal chain, each link with the evidence that proves it:
    answers `OK`, the gateway reports `COMPLETED / OK` (3.3).
 4. **28.5 °C is not even recognised as out of range by the Body ECU** (fact for the raw value, hypothesis for the
    cause): the gateway sent raw 56 (28.0 °C) instead of 57 (28.5 °C). This matches the integer-degree encoding that
-   would also break the 0.5 °C resolution of REQ-CLI-001; it is a separate issue to confirm with the e2e climate tests
-   (`03_e2e/climate.robot`, rows 22.5 and 19.5).
+   would also break the 0.5 °C resolution of REQ-CLI-001. **Confirmed** by the e2e climate tests (rows 22.5 and 19.5
+   fail, the gateway logs `temperature encoded temp_c=22.5 raw=44 quantize=floor_integer`): recorded as
+   [RCA-002](RCA-002-climate-half-degree-lost.md).
 5. **The backend then shows a set point the vehicle does not have** (fact, manual reproduction): after the next
    state report `/vehicle/status` says `target_temp_c: 35.0`, while the Body ECU applied raw 56 and the gateway
    mirror reports `hvac_set=28.0` (3.1, 3.3). This is a different symptom of the same input, and it breaks
    REQ-CLI-004 (backend set point equals the Body ECU value once converged). No test detects it yet; the e2e climate
-   tests compare backend and Body ECU only for in-range values. Candidate for its own RCA once a test detects it.
+   tests compare backend and Body ECU only for in-range values. Now also seen by the e2e climate tests for in-range values (backend 22.5, Body ECU 22.0). Recorded as [RCA-003](RCA-003-backend-shows-requested-set-point.md), with its own test (`Backend shows the set point applied by the Body ECU`, 35.0 °C).
 
 Side observation, not part of the defect (artefact of the test cadence): after each failing row the next row resets the
 bench immediately (about 50 ms later). The reset reaches the Body ECU before the previous `SetClimate` is done
@@ -218,4 +221,5 @@ hand: its `output.xml` was overwritten by the next run, so it comes from the con
 |---|---|---|---|---|
 | 2026-11-28T12:15:07 | toolbox | `02_api/climate.robot` › Climate set point outside the allowed range is rejected | FAIL | 4 of 4 |
 | 2026-11-28T12:17:42 | toolbox | `02_api/climate.robot` › Climate set point outside the allowed range is rejected | FAIL | 4 of 4 |
+| 2026-11-28T12:59:54 | toolbox | `02_api/climate.robot` › Climate set point outside the allowed range is rejected | FAIL | 4 of 4 |
 <!-- run-history:end -->

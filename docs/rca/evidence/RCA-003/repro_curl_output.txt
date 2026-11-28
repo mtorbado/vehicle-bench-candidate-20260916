@@ -1,0 +1,24 @@
+# Output of the RCA-003 reproduction (host, run 2026-11-28 13:33:23Z), backend http://localhost:8001,
+# gateway telematics receiver http://localhost:8081, target_temp_c=35.0, observation 30 s.
+# Produced with the first version of docs/rca/evidence/RCA-003/repro_curl.sh (same requests and timing; that
+# version printed no '== n.' section titles). Equivalent today:
+#   BACKEND=http://localhost:8001 sh docs/rca/evidence/RCA-003/repro_curl.sh
+
+{"request_id":"82c96d5d-a491-42c7-9c67-5ca7724c9bba","command":"CLIMATE_START","status":"ACCEPTED","submitted_at":"2026-11-28T13:33:29.909Z","message":"command queued on vehicle; poll /vehicle/commands/{request_id}"}
+t= 0s  backend "target_temp_c":35.0  |  gateway "HVAC_TEMPERATURE_SET": 28.0
+t= 2s  backend "target_temp_c":35.0  |  gateway "HVAC_TEMPERATURE_SET": 28.0
+t= 4s  backend "target_temp_c":35.0  |  gateway "HVAC_TEMPERATURE_SET": 28.0
+t= 6s  backend "target_temp_c":35.0  |  gateway "HVAC_TEMPERATURE_SET": 28.0
+t= 8s  backend "target_temp_c":35.0  |  gateway "HVAC_TEMPERATURE_SET": 28.0
+t=10s  backend "target_temp_c":35.0  |  gateway "HVAC_TEMPERATURE_SET": 28.0
+t=12s  backend "target_temp_c":35.0  |  gateway "HVAC_TEMPERATURE_SET": 28.0
+t=14s  backend "target_temp_c":35.0  |  gateway "HVAC_TEMPERATURE_SET": 28.0
+t=16s  backend "target_temp_c":35.0  |  gateway "HVAC_TEMPERATURE_SET": 28.0
+t=18s  backend "target_temp_c":35.0  |  gateway "HVAC_TEMPERATURE_SET": 28.0
+t=20s  backend "target_temp_c":35.0  |  gateway "HVAC_TEMPERATURE_SET": 28.0
+t=22s  backend "target_temp_c":35.0  |  gateway "HVAC_TEMPERATURE_SET": 28.0
+t=24s  backend "target_temp_c":35.0  |  gateway "HVAC_TEMPERATURE_SET": 28.0
+t=26s  backend "target_temp_c":35.0  |  gateway "HVAC_TEMPERATURE_SET": 28.0
+t=28s  backend "target_temp_c":35.0  |  gateway "HVAC_TEMPERATURE_SET": 28.0
+t=30s  backend "target_temp_c":35.0  |  gateway "HVAC_TEMPERATURE_SET": 28.0
+bench reset

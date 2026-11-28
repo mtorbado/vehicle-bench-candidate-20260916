@@ -1,0 +1,16 @@
+# Robot run of 2026-11-28 12:59:54Z (toolbox, bench_ci.py), from results/output.xml
+# Failing step: 'the set point is "<t>" °C on the backend, the gateway and the Body ECU within 10s'
+
+== Climate start applies the requested set point  [FAIL]
+  target_temp_c=22.0  PASS  request_id=6f31b941-34e6-4d3f-88a1-cc476ed29b36
+  target_temp_c=22.5  FAIL  request_id=9c739688-fd6d-4475-8d1a-944eeb882fa9
+    Keyword 'All Nodes Should Report' failed after retrying for 10 seconds. The last error was: nodes disagree: backend climate.target_temp_c=22.5 (expected 22.5), VHAL HVAC_TEMPERATURE_SET=22.0 (expected 22.5), Body ECU target_temp_c=22.0 (expected 22.5)
+  target_temp_c=16.0  PASS  request_id=a9f8018c-98e8-4fe8-827d-efb3845c3ea6
+  target_temp_c=28.0  PASS  request_id=d9b0c433-a6a6-4e42-b98d-0d3a2e690df2
+  target_temp_c=19.5  FAIL  request_id=3dd379fe-5585-416b-881f-fa8c0cc040d7
+    Keyword 'All Nodes Should Report' failed after retrying for 10 seconds. The last error was: nodes disagree: backend climate.target_temp_c=19.5 (expected 19.5), VHAL HVAC_TEMPERATURE_SET=19.0 (expected 19.5), Body ECU target_temp_c=19.0 (expected 19.5)
+
+== VHAL mirror follows the Body ECU for doors, climate and chargings  [FAIL]
+  target_temp_c=21.5 (fixed in the scenario)  FAIL  request_id=see DLT (432fc005-...)
+    Keyword 'All Nodes Should Report' failed after retrying for 10 seconds. The last error was: nodes disagree: backend climate.target_temp_c=21.5 (expected 21.5), VHAL HVAC_TEMPERATURE_SET=21.0 (expected 21.5), Body ECU target_temp_c=21.0 (expected 21.5)
+

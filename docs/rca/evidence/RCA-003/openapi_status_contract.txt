@@ -1,0 +1,19 @@
+# GET http://localhost:8001/openapi.json (backend CVB_API_1.8.3), taken 2026-11-28T12:40:11Z
+# Command: curl -s http://localhost:8001/openapi.json
+# Excerpt: what the published contract says GET /vehicle/status returns.
+
+paths./vehicle/status.get.description:
+  Last vehicle state reported by the Telematics ECU (pushed every few seconds).
+
+components.schemas.VehicleStatus.properties.source:
+  {"type": "string", "enum": ["telematics_report", "none"], "title": "Source"}
+components.schemas.VehicleStatus.properties.climate:
+  {"$ref": "#/components/schemas/Climate"}
+components.schemas.Climate.properties.target_temp_c:
+  {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Target Temp C"}
+components.schemas.StateReport (body the gateway POSTs to /internal/vehicle/state-report), required:
+  ["vin", "reported_at", "state_seq", "doors_locked", "climate", "charging", "ecu_online", "tcu_sw"]
+
+Contract: the status is the "Last vehicle state reported by the Telematics ECU" (source=telematics_report).
+Observed (RCA-003): climate.target_temp_c shows the value requested by the user (22.5, 35.0) while the
+vehicle reported/applied 22.0 and 28.0.

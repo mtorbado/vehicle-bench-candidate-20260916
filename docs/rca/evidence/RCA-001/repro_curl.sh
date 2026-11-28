@@ -24,7 +24,7 @@ curl -s -H "X-API-Key: $KEY" "$BACKEND/vehicle/commands/$REQ_ID"; echo
 
 echo "== 4. vehicle status after the next state report (climate part)"
 sleep 5
-curl -s -H "X-API-Key: $KEY" "$BACKEND/vehicle/status" | sed -n 's/.*\("climate":{[^}]*}\).*/\1/p'
+curl -s -H "X-API-Key: $KEY" "$BACKEND/vehicle/status" | sed -n 's/.*\("climate":{[^}]*}\).*/\1/p'; echo
 
 echo "== 5. reset the bench again"
 curl -s -X POST -H "X-API-Key: $KEY" "$BACKEND/bench/reset"; echo

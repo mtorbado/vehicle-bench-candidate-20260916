@@ -1,0 +1,19 @@
+# DLT lines of the curl reproduction (req=d06a52f5-96aa-416b-bcc2-c24d008ba5dc), all nodes, time ordered,
+# plus gateway HVAC encoding and SYNC lines up to the final reset (13:13:49Z).
+# Commands: grep -h 'req=d06a52f5' traces/logs/*.dlt | sort ; grep -h ' HVAC .*encoded\| SYNC ' traces/logs/tcu.dlt (13:13:43-13:13:49.5)
+
+2026-11-28T13:13:43.333938Z 029173.525 CLD1 API  CMD  INFO  0x31C0 dispatching to vehicle req=d06a52f5-96aa-416b-bcc2-c24d008ba5dc command=CLIMATE_START tcu=http://ecu-gateway:8081
+2026-11-28T13:13:43.347801Z 029175.869 TCU1 TCU  CMD  INFO  0x79C5 remote command received req=d06a52f5-96aa-416b-bcc2-c24d008ba5dc command=CLIMATE_START params={"target_temp_c":22.5}
+2026-11-28T13:13:43.349042Z 029175.870 TCU1 TCU  GRPC INFO  0x79C7 SetClimate -> req=d06a52f5-96aa-416b-bcc2-c24d008ba5dc deadline_ms=1500 peer=body-ecu:50051
+2026-11-28T13:13:43.350095Z 029173.542 CLD1 API  CMD  INFO  0x31C1 accepted by tcu req=d06a52f5-96aa-416b-bcc2-c24d008ba5dc tcu_result=QUEUED queue_depth=1
+2026-11-28T13:13:43.350813Z 029177.786 BCM4 BODY HVAC INFO  0x1C48 SetClimate received req=d06a52f5-96aa-416b-bcc2-c24d008ba5dc action=CLIMATE_START target_raw=44
+2026-11-28T13:13:43.408329Z 029177.843 BCM4 BODY HVAC INFO  0x1C49 SetClimate done req=d06a52f5-96aa-416b-bcc2-c24d008ba5dc active=True target_raw=44
+2026-11-28T13:13:43.409011Z 029175.930 TCU1 TCU  GRPC INFO  0x79C8 SetClimate <- req=d06a52f5-96aa-416b-bcc2-c24d008ba5dc result=OK detail=hvac on target_raw=44 elapsed_ms=59
+2026-11-28T13:13:43.409446Z 029175.931 TCU1 TCU  CMD  INFO  0x79C9 command finished req=d06a52f5-96aa-416b-bcc2-c24d008ba5dc command=CLIMATE_START result=COMPLETED reason=OK elapsed_ms=60
+2026-11-28T13:13:43.411756Z 029173.603 CLD1 API  TLM  INFO  0x31C3 command result req=d06a52f5-96aa-416b-bcc2-c24d008ba5dc status=COMPLETED reason=OK elapsed_ms=60
+2026-11-28T13:13:43.412608Z 029175.934 TCU1 TCU  CLD  DEBUG 0x79CA result reported to backend req=d06a52f5-96aa-416b-bcc2-c24d008ba5dc http=204
+
+2026-11-28T13:13:43.348675Z 029175.870 TCU1 TCU  HVAC DEBUG 0x79C6 temperature encoded temp_c=22.5 raw=44 quantize=floor_integer
+2026-11-28T13:13:43.415078Z 029175.936 TCU1 TCU  SYNC INFO  0x79CB body state changed seq=1 door_lock=1 hvac_on=1 hvac_set=22.0 chg=IDLE soc=42
+2026-11-28T13:13:47.753095Z 029180.274 TCU1 TCU  SYNC INFO  0x79D0 body state changed seq=6 door_lock=1 hvac_on=1 hvac_set=22.0 chg=IDLE soc=42
+2026-11-28T13:13:49.439296Z 029181.960 TCU1 TCU  SYNC INFO  0x79D4 body state changed seq=0 door_lock=1 hvac_on=0 hvac_set=22.0 chg=IDLE soc=42
