@@ -1,0 +1,50 @@
+# DLT lines of the 4 out-of-range climate requests, all three nodes, time ordered
+# Source: traces/logs/{backend,tcu,body_ecu}.dlt, run of 2026-11-28 12:17:43Z (robot/tests/02_api/climate.robot)
+# Command: grep -h 'req=<id>' traces/logs/*.dlt | sort
+
+2026-11-28T12:17:43.303344Z 025813.495 CLD1 API  CMD  INFO  0x2B60 dispatching to vehicle req=24f49c51-05db-43bb-b9a9-eec53184639f command=CLIMATE_START tcu=http://ecu-gateway:8081
+2026-11-28T12:17:43.315109Z 025815.836 TCU1 TCU  CMD  INFO  0x6B4F remote command received req=24f49c51-05db-43bb-b9a9-eec53184639f command=CLIMATE_START params={"target_temp_c":15.5}
+2026-11-28T12:17:43.315885Z 025815.837 TCU1 TCU  GRPC INFO  0x6B51 SetClimate -> req=24f49c51-05db-43bb-b9a9-eec53184639f deadline_ms=1500 peer=body-ecu:50051
+2026-11-28T12:17:43.316858Z 025813.508 CLD1 API  CMD  INFO  0x2B61 accepted by tcu req=24f49c51-05db-43bb-b9a9-eec53184639f tcu_result=QUEUED queue_depth=1
+2026-11-28T12:17:43.316863Z 025817.752 BCM4 BODY HVAC INFO  0x1895 SetClimate received req=24f49c51-05db-43bb-b9a9-eec53184639f action=CLIMATE_START target_raw=30
+2026-11-28T12:17:43.317481Z 025817.752 BCM4 BODY HVAC WARN  0x1896 target out of range, clamped req=24f49c51-05db-43bb-b9a9-eec53184639f requested_raw=30 clamped_raw=32
+2026-11-28T12:17:43.368807Z 025817.804 BCM4 BODY HVAC INFO  0x1899 SetClimate done req=24f49c51-05db-43bb-b9a9-eec53184639f active=False target_raw=44
+2026-11-28T12:17:43.369787Z 025815.891 TCU1 TCU  GRPC INFO  0x6B55 SetClimate <- req=24f49c51-05db-43bb-b9a9-eec53184639f result=OK detail=hvac on target_raw=32 elapsed_ms=53
+2026-11-28T12:17:43.370276Z 025815.891 TCU1 TCU  CMD  INFO  0x6B56 command finished req=24f49c51-05db-43bb-b9a9-eec53184639f command=CLIMATE_START result=COMPLETED reason=OK elapsed_ms=54
+2026-11-28T12:17:43.372178Z 025813.564 CLD1 API  TLM  WARN  0x2B67 result for unknown command req=24f49c51-05db-43bb-b9a9-eec53184639f status=COMPLETED
+2026-11-28T12:17:43.372984Z 025815.894 TCU1 TCU  CLD  DEBUG 0x6B57 result reported to backend req=24f49c51-05db-43bb-b9a9-eec53184639f http=404
+
+2026-11-28T12:17:43.380050Z 025813.572 CLD1 API  CMD  INFO  0x2B68 dispatching to vehicle req=60c27392-c73c-4106-97a5-1bea146c33a9 command=CLIMATE_START tcu=http://ecu-gateway:8081
+2026-11-28T12:17:43.395128Z 025815.916 TCU1 TCU  CMD  INFO  0x6B5A remote command received req=60c27392-c73c-4106-97a5-1bea146c33a9 command=CLIMATE_START params={"target_temp_c":28.5}
+2026-11-28T12:17:43.395983Z 025815.917 TCU1 TCU  GRPC INFO  0x6B5C SetClimate -> req=60c27392-c73c-4106-97a5-1bea146c33a9 deadline_ms=1500 peer=body-ecu:50051
+2026-11-28T12:17:43.396928Z 025813.588 CLD1 API  CMD  INFO  0x2B6A accepted by tcu req=60c27392-c73c-4106-97a5-1bea146c33a9 tcu_result=QUEUED queue_depth=1
+2026-11-28T12:17:43.397284Z 025817.832 BCM4 BODY HVAC INFO  0x189B SetClimate received req=60c27392-c73c-4106-97a5-1bea146c33a9 action=CLIMATE_START target_raw=56
+2026-11-28T12:17:43.457299Z 025817.892 BCM4 BODY HVAC INFO  0x189E SetClimate done req=60c27392-c73c-4106-97a5-1bea146c33a9 active=False target_raw=44
+2026-11-28T12:17:43.458050Z 025815.979 TCU1 TCU  GRPC INFO  0x6B60 SetClimate <- req=60c27392-c73c-4106-97a5-1bea146c33a9 result=OK detail=hvac on target_raw=56 elapsed_ms=62
+2026-11-28T12:17:43.458634Z 025815.980 TCU1 TCU  CMD  INFO  0x6B61 command finished req=60c27392-c73c-4106-97a5-1bea146c33a9 command=CLIMATE_START result=COMPLETED reason=OK elapsed_ms=62
+2026-11-28T12:17:43.466741Z 025813.658 CLD1 API  TLM  WARN  0x2B71 result for unknown command req=60c27392-c73c-4106-97a5-1bea146c33a9 status=COMPLETED
+2026-11-28T12:17:43.468017Z 025815.989 TCU1 TCU  CLD  DEBUG 0x6B62 result reported to backend req=60c27392-c73c-4106-97a5-1bea146c33a9 http=404
+
+2026-11-28T12:17:43.450322Z 025813.642 CLD1 API  CMD  INFO  0x2B70 dispatching to vehicle req=e167ed50-7fb3-4157-8587-68cb0b0b7978 command=CLIMATE_START tcu=http://ecu-gateway:8081
+2026-11-28T12:17:43.469134Z 025815.990 TCU1 TCU  CMD  INFO  0x6B63 remote command received req=e167ed50-7fb3-4157-8587-68cb0b0b7978 command=CLIMATE_START params={"target_temp_c":35.0}
+2026-11-28T12:17:43.470912Z 025813.662 CLD1 API  CMD  INFO  0x2B72 accepted by tcu req=e167ed50-7fb3-4157-8587-68cb0b0b7978 tcu_result=QUEUED queue_depth=1
+2026-11-28T12:17:43.474523Z 025815.996 TCU1 TCU  GRPC INFO  0x6B67 SetClimate -> req=e167ed50-7fb3-4157-8587-68cb0b0b7978 deadline_ms=1500 peer=body-ecu:50051
+2026-11-28T12:17:43.475517Z 025817.910 BCM4 BODY HVAC INFO  0x18A0 SetClimate received req=e167ed50-7fb3-4157-8587-68cb0b0b7978 action=CLIMATE_START target_raw=70
+2026-11-28T12:17:43.475813Z 025817.911 BCM4 BODY HVAC WARN  0x18A1 target out of range, clamped req=e167ed50-7fb3-4157-8587-68cb0b0b7978 requested_raw=70 clamped_raw=56
+2026-11-28T12:17:43.531279Z 025817.966 BCM4 BODY HVAC INFO  0x18A4 SetClimate done req=e167ed50-7fb3-4157-8587-68cb0b0b7978 active=False target_raw=44
+2026-11-28T12:17:43.532485Z 025816.054 TCU1 TCU  GRPC INFO  0x6B6B SetClimate <- req=e167ed50-7fb3-4157-8587-68cb0b0b7978 result=OK detail=hvac on target_raw=56 elapsed_ms=57
+2026-11-28T12:17:43.532899Z 025816.054 TCU1 TCU  CMD  INFO  0x6B6C command finished req=e167ed50-7fb3-4157-8587-68cb0b0b7978 command=CLIMATE_START result=COMPLETED reason=OK elapsed_ms=58
+2026-11-28T12:17:43.545362Z 025813.737 CLD1 API  TLM  WARN  0x2B7A result for unknown command req=e167ed50-7fb3-4157-8587-68cb0b0b7978 status=COMPLETED
+2026-11-28T12:17:43.547586Z 025816.069 TCU1 TCU  CLD  DEBUG 0x6B6D result reported to backend req=e167ed50-7fb3-4157-8587-68cb0b0b7978 http=404
+
+2026-11-28T12:17:43.530971Z 025813.722 CLD1 API  CMD  INFO  0x2B79 dispatching to vehicle req=0f81e06a-71a3-4925-91fc-786d501f1b90 command=CLIMATE_START tcu=http://ecu-gateway:8081
+2026-11-28T12:17:43.548716Z 025816.070 TCU1 TCU  CMD  INFO  0x6B6E remote command received req=0f81e06a-71a3-4925-91fc-786d501f1b90 command=CLIMATE_START params={"target_temp_c":-5.0}
+2026-11-28T12:17:43.550684Z 025813.742 CLD1 API  CMD  INFO  0x2B7B accepted by tcu req=0f81e06a-71a3-4925-91fc-786d501f1b90 tcu_result=QUEUED queue_depth=1
+2026-11-28T12:17:43.554518Z 025816.076 TCU1 TCU  GRPC INFO  0x6B72 SetClimate -> req=0f81e06a-71a3-4925-91fc-786d501f1b90 deadline_ms=1500 peer=body-ecu:50051
+2026-11-28T12:17:43.555929Z 025817.991 BCM4 BODY HVAC INFO  0x18A6 SetClimate received req=0f81e06a-71a3-4925-91fc-786d501f1b90 action=CLIMATE_START target_raw=-10
+2026-11-28T12:17:43.556247Z 025817.991 BCM4 BODY HVAC WARN  0x18A7 target out of range, clamped req=0f81e06a-71a3-4925-91fc-786d501f1b90 requested_raw=-10 clamped_raw=32
+2026-11-28T12:17:43.594903Z 025818.030 BCM4 BODY HVAC INFO  0x18AA SetClimate done req=0f81e06a-71a3-4925-91fc-786d501f1b90 active=False target_raw=44
+2026-11-28T12:17:43.596158Z 025816.117 TCU1 TCU  GRPC INFO  0x6B75 SetClimate <- req=0f81e06a-71a3-4925-91fc-786d501f1b90 result=OK detail=hvac on target_raw=32 elapsed_ms=41
+2026-11-28T12:17:43.597068Z 025816.118 TCU1 TCU  CMD  INFO  0x6B76 command finished req=0f81e06a-71a3-4925-91fc-786d501f1b90 command=CLIMATE_START result=COMPLETED reason=OK elapsed_ms=42
+2026-11-28T12:17:43.604009Z 025813.795 CLD1 API  TLM  WARN  0x2B81 result for unknown command req=0f81e06a-71a3-4925-91fc-786d501f1b90 status=COMPLETED
+2026-11-28T12:17:43.604835Z 025816.126 TCU1 TCU  CLD  DEBUG 0x6B78 result reported to backend req=0f81e06a-71a3-4925-91fc-786d501f1b90 http=404

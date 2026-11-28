@@ -6,6 +6,7 @@ Documentation     Gherkin steps about remote commands sent to the backend.
 ...               afterwards). ``Then`` steps decide. This way the same ``When`` serves positive
 ...               (``the command completes``) and negative (``the backend answers HTTP 422``) scenarios.
 Resource          ../rest_api.resource
+Resource          ../adb.resource
 Library           DateTime
 
 
@@ -61,6 +62,19 @@ the command completes
     the command reaches a terminal state
     Should Be Equal    ${LAST_RECORD}[status]    COMPLETED
     ...    ${LAST_RECORD}[command] ${LAST_REQUEST_ID} ended ${LAST_RECORD}[status] (reason=${LAST_RECORD}[reason])
+
+no command reaches the vehicle
+    [Documentation]    The gateway received no remote command since the last request was sent: its command
+    ...    journal (read over ADB) has no entry with ``received_at`` later than ``${REQUEST_SENT_AT}``.
+    ...    The backend forwards a command to the gateway before answering the HTTP request
+    ...    (docs/ARCHITECTURE.md, 3.1), so by the time this step runs anything forwarded is already there.
+    ${sent_epoch}=    Evaluate
+    ...    datetime.datetime.fromisoformat($REQUEST_SENT_AT).replace(tzinfo=datetime.timezone.utc).timestamp()
+    ...    modules=datetime
+    ${journal}=    Read Command Journal
+    ${received}=    Evaluate    [e for e in $journal if float(e.get('received_at', 0)) >= ${sent_epoch}]
+    ${lines}=    Evaluate    "\\n".join(f"{e.get('command')} req={e.get('request_id')} state={e.get('state')}" for e in $received)
+    Should Be Empty    ${received}    the vehicle received ${{len($received)}} command(s) after the request:\n${lines}
 
 Send And Remember
     [Documentation]    Helper, not a Gherkin step: sends a command and stores ``${LAST_RESPONSE}`` and

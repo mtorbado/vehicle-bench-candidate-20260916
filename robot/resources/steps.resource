@@ -10,6 +10,7 @@ Resource          steps/command_steps.resource
 
 *** Keywords ***
 Bench Suite Setup
-    [Documentation]    Runs once per suite: opens the connection to every interface of the bench.
-    ...    Today only the REST backend; ADB and gRPC are added with their resources.
+    [Documentation]    Runs once per suite: opens the REST sessions. The ADB connection is NOT opened here but
+    ...    the first time an ADB keyword needs it (``Connect Gateway`` in adb.resource), so suites that only
+    ...    use REST also run on a machine without ``adb``.
     Open Backend Session

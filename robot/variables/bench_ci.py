@@ -15,3 +15,5 @@ _spec.loader.exec_module(_local)
 globals().update({k: v for k, v in vars(_local).items() if k.isupper()})
 
 BACKEND_URL = os.environ.get("BACKEND_URL", "http://backend:8000")
+# Inside the vehicle network the gateway adbd is reached by service name (docs/ADB_GUIDE.md).
+ADB_SERIAL = os.environ.get("ADB_SERIAL", "ecu-gateway:5555")
