@@ -70,4 +70,35 @@ Verdict: _pendiente de ejecución_.
 `.github/workflows/validation.yml`: bench up → Robot → artefacts (report/log/output + bench logs) → bench down.
 
 ## 9. Use of AI assistance
-_Completar._
+Tool: Claude (Opus 5.5) in the Claude desktop app. Three skills, versioned in the repository so the process
+can be reproduced:
+
+- [`from-gherkin-to-robot`](../.claude/skills/from-gherkin-to-robot/SKILL.md): translation rules from the
+  Gherkin scenarios (source of truth) to Robot suites and step keywords, plus the mandatory verification
+  (dry run, then real run with every failure classified).
+- [`explain`](../.claude/skills/explain/SKILL.md): plain-language explanations of Robot Framework and of the
+  bench technologies (ADB, gRPC, PCAP, DLT logs, SOC...), and readability rewrites of the documentation.
+- [`evaluate-test-results`](../.claude/skills/evaluate-test-results/SKILL.md): how every test result is judged
+  and reported (no weakened tests, each failure classified as test bug or system defect, intermittent
+  behaviour measured, conclusions backed by evidence).
+
+What was written by me and what by the AI:
+
+- **Me:** the Gherkin scenarios in `features/`, derived from `docs/REQUIREMENTS.md`; every decision on what to
+  test, which values to use and how scenarios are worded; review of each change before merging into `main`.
+- **AI:** translation of the scenarios into `robot/tests/`, implementation of keywords, resources, libraries
+  and variable files, analysis of logs and traces, drafts of the documentation.
+
+Process, one branch per stage, reviewed before merging:
+
+| # | Step | How it is verified |
+|---|---|---|
+| 1 | Translate the Gherkin scenarios into `.robot` suites with `from-gherkin-to-robot` | every scenario appears 1:1 with the same title and tags; the suites parse |
+| 2 | Review the suites and unify steps that say the same thing with different words | the wording is changed in `features/` first, then translated again |
+| 3 | Implement the interface resources: `rest_api`, `adb`, `body_ecu`, `logs`, `pcap` | each keyword is used against the running bench |
+| 4 | Implement the variable files (host and CI) | the same suite runs on the host and in the toolbox container |
+| 5 | Implement the steps shared by several suites | dry run: every step resolves to exactly one keyword |
+| 6 | Implement and run the smoke tests (`01_smoke`) | real run against the bench; analyse the results, RCA if needed |
+| 7 | Implement and run the API tests (`02_api`) | real run against the bench; analyse the results, RCA if needed |
+| 8 | Implement and run the end-to-end tests (`03_e2e`) | real run against the bench; analyse the results, RCA if needed |
+| 9 | Implement and run the diagnostics tests (`04_diagnostics`) | real run against the bench; analyse the results, RCA if needed |
