@@ -5,8 +5,8 @@
 | Requirement(s) violated | REQ-LCK-003, REQ-NET-001, REQ-LOG-002 |
 | Severity | S2 function lost: about one door command in three is reported to the app as failed while the doors did move, so the app shows the wrong lock state to the user |
 | Component suspected | gateway (TCU-GW-2): gRPC deadline of `SetDoorLock` (600 ms) shorter than the Body ECU door actuation (up to 800 ms on the bench, up to 1 s by requirement) |
-| Detected by | `03_e2e/central_locking.robot` › `Lock and unlock cycles never fail`<br>`04_diagnostics/grpc_deadlines.robot` › `No SetDoorLock stream is cancelled by the gateway`<br>`04_diagnostics/logs_and_traceability.robot` › `Nominal flows produce no gateway errors` |
-| Reproducibility | always: failed in 3 of 3 runs (last run 2026-11-28T17:44:29: FAIL) |
+| Detected by | `03_e2e/central_locking.robot` › `Lock and unlock cycles never fail`<br>`03_e2e/central_locking.robot` › `Lock command locks the doors on all nodes`<br>`03_e2e/central_locking.robot` › `Unlock command unlocks the doors on all nodes`<br>`04_diagnostics/grpc_deadlines.robot` › `No SetDoorLock stream is cancelled by the gateway`<br>`04_diagnostics/logs_and_traceability.robot` › `Nominal flows produce no gateway errors` |
+| Reproducibility | always: failed in 5 of 5 runs (last run 2026-11-28T18:16:09: FAIL) |
 | Build | TCU_GW2_SW_4.12.0, CVB_API_1.8.3, BCM4_SW_2.7.1 |
 
 ## 1. Observed behaviour
@@ -217,4 +217,14 @@ Appended by `update_rca_reproducibility.py` (skill `record-rca`); do not edit by
 | 2026-11-28T16:48:05 | toolbox | `04_diagnostics/logs_and_traceability.robot` › Nominal flows produce no gateway errors | PASS | - |
 | 2026-11-28T17:44:29 | ci | `04_diagnostics/grpc_deadlines.robot` › No SetDoorLock stream is cancelled by the gateway | FAIL | - |
 | 2026-11-28T17:44:29 | ci | `04_diagnostics/logs_and_traceability.robot` › Nominal flows produce no gateway errors | PASS | - |
+| 2026-11-28T18:04:27 | toolbox | `03_e2e/central_locking.robot` › Lock command locks the doors on all nodes | PASS | - |
+| 2026-11-28T18:04:27 | toolbox | `03_e2e/central_locking.robot` › Unlock command unlocks the doors on all nodes | FAIL | - |
+| 2026-11-28T18:04:27 | toolbox | `03_e2e/central_locking.robot` › Lock and unlock cycles never fail | FAIL | - |
+| 2026-11-28T18:04:27 | toolbox | `04_diagnostics/grpc_deadlines.robot` › No SetDoorLock stream is cancelled by the gateway | FAIL | - |
+| 2026-11-28T18:04:27 | toolbox | `04_diagnostics/logs_and_traceability.robot` › Nominal flows produce no gateway errors | PASS | - |
+| 2026-11-28T18:16:09 | toolbox | `03_e2e/central_locking.robot` › Lock command locks the doors on all nodes | PASS | - |
+| 2026-11-28T18:16:09 | toolbox | `03_e2e/central_locking.robot` › Unlock command unlocks the doors on all nodes | PASS | - |
+| 2026-11-28T18:16:09 | toolbox | `03_e2e/central_locking.robot` › Lock and unlock cycles never fail | FAIL | - |
+| 2026-11-28T18:16:09 | toolbox | `04_diagnostics/grpc_deadlines.robot` › No SetDoorLock stream is cancelled by the gateway | FAIL | - |
+| 2026-11-28T18:16:09 | toolbox | `04_diagnostics/logs_and_traceability.robot` › Nominal flows produce no gateway errors | PASS | - |
 <!-- run-history:end -->

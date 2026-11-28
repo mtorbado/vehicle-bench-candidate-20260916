@@ -55,11 +55,14 @@ Read Vhal Properties
     RETURN    ${props}
 
 Read Command Journal
-    [Documentation]    Returns every remote command the gateway received
-    ...    (``/data/misc/telematics/command_journal.jsonl``) as a list of dictionaries, oldest first.
+    [Documentation]    Returns the most recent remote commands the gateway received (the last ``JOURNAL_TAIL_LINES``
+    ...    lines of ``/data/misc/telematics/command_journal.jsonl``) as a list of dictionaries, oldest first.
     ...    One command can appear several times (received, then finished); ``received_at`` is a Unix time
     ...    in seconds on the shared host clock. Empty list if the file does not exist yet.
-    ${raw}=    Adb Shell    cat /data/misc/telematics/command_journal.jsonl 2>/dev/null || true
+    ...    Only the tail is read: the journal is append-only and keeps growing until ``docker compose down``, and on this
+    ...    gateway a large output through ``Adb Shell`` hangs until ``ADB_COMMAND_TIMEOUT`` (measured: ``cat`` of the
+    ...    641-line, 110 KB journal failed after 20 s, ``tail -n 200`` answered in 0.1 s).
+    ${raw}=    Adb Shell    tail -n ${JOURNAL_TAIL_LINES} /data/misc/telematics/command_journal.jsonl 2>/dev/null || true
     ${entries}=    Evaluate    [json.loads(line) for line in $raw.splitlines() if line.strip().startswith('{')]
     ...    modules=json
     RETURN    ${entries}
