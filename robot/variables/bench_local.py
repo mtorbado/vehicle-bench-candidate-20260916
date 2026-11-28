@@ -29,6 +29,14 @@ PROTO_PATH = os.environ.get("PROTO_PATH", "env/proto/vehicle_ecu.proto")
 # traces/logs/ on the host; relative to the repository root, which is also /work in the toolbox and the
 # checkout folder in CI.
 TRACES_DIR = os.environ.get("TRACES_DIR", "traces")
+# Captures of the lock/unlock scenario S01 (docs/NETWORK_TRACES.md): this build and the golden reference.
+# Point BUILD_PCAP_S01 to your own capture (docker compose run --rm scenario-runner) to analyse a fresh run.
+BUILD_PCAP_S01 = os.environ.get("BUILD_PCAP_S01", "traces/samples/S01_lock_unlock_cycles.pcap")
+REFERENCE_PCAP_S01 = "traces/reference/S01_lock_unlock_cycles.pcap"
+# Fixed IP of the gateway in the vehicle network (docker-compose.yml, docs/ARCHITECTURE.md), to tell who sent a frame.
+GATEWAY_IP = "172.28.0.10"
+# TCP port of the Body ECU gRPC server inside the vehicle network (docs/NETWORK_TRACES.md).
+GRPC_PORT = 50051
 
 # --- Timing, all justified by docs/REQUIREMENTS.md or docs/API_REFERENCE.md -----------------------
 # REQ-API-003: every accepted command reaches COMPLETED/FAILED within 5 s.
@@ -44,6 +52,9 @@ ADB_COMMAND_TIMEOUT = "20s"
 # so 2 s only catches a Body ECU that is down (the gateway itself declares the ECU offline after 3 missed 2 s
 # heartbeats, REQ-ECU-001).
 GRPC_TIMEOUT_S = 2.0
+# Upper bound for one tshark run on a capture file. Not a requirement: the captures are a few hundred kB and
+# tshark reads them in about a second, so 60 s only catches a hung tshark.
+TSHARK_TIMEOUT = "60s"
 
 # --- Test data ------------------------------------------------------------------------------------
 # Vehicle identification number of the bench vehicle (docs/API_REFERENCE.md, /vehicle/status example).
