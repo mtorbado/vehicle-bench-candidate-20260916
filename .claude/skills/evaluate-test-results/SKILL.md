@@ -27,6 +27,10 @@ to every test, whoever wrote it (me or an AI assistant).
    responses, log lines, PCAP frames. Distinguish facts from hypotheses.
 5. **Report only what was actually run.** Say which suites were dry-run only, which were run against the bench,
    and which were not run at all. Never present a dry run as a real result.
+6. **Record system defects and keep their reproducibility counted.** After classifying, apply the `record-rca`
+   skill: every system defect goes to an RCA in `docs/rca/` (new, or update of the existing one for the same
+   defect), and every run of a test linked to an RCA updates its Reproducibility field. Test bugs are not
+   recorded as RCAs.
 
 ## Adding rules
 

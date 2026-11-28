@@ -5,7 +5,8 @@
 | Requirement(s) violated | REQ-CLI-002 |
 | Severity | S3 degraded: the user gets a different temperature than requested, and the app is told the command succeeded |
 | Component suspected | backend (missing input validation); gateway and Body ECU do not report the problem either |
-| Reproducibility | always: 4 of 4 out-of-range values, in 2 of 2 runs |
+| Detected by | `02_api/climate.robot` › `Climate set point outside the allowed range is rejected` |
+| Reproducibility | always: failed in 2 of 2 runs (last run 2026-11-28T12:17:42: FAIL) |
 | Build | TCU_GW2_SW_4.12.0, CVB_API_1.8.3, BCM4_SW_2.7.1 |
 
 ## 1. Observed behaviour
@@ -145,3 +146,15 @@ downstream nodes do not compensate: the Body ECU clamps silently and the command
 4. **OpenAPI** (`GET /openapi.json`): whether the published schema of `/climate/start` declares the 16-28 limits
    (it would show whether the contract and the implementation disagree).
 5. **Single manual reproduction** with `curl` (one value), independent of Robot, for the supplier.
+
+## 9. Run history
+
+Appended by `update_rca_reproducibility.py` (skill `record-rca`); do not edit by hand. The first row was added by
+hand: its `output.xml` was overwritten by the next run, so it comes from the console output of that run.
+
+<!-- run-history:start -->
+| Run (runner clock) | Where | Test | Result | Failed rows |
+|---|---|---|---|---|
+| 2026-11-28T12:15:07 | toolbox | `02_api/climate.robot` › Climate set point outside the allowed range is rejected | FAIL | 4 of 4 |
+| 2026-11-28T12:17:42 | toolbox | `02_api/climate.robot` › Climate set point outside the allowed range is rejected | FAIL | 4 of 4 |
+<!-- run-history:end -->
