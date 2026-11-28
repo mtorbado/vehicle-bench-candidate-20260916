@@ -31,18 +31,27 @@ Backend POST
 
 Reset Bench
     [Documentation]    ``POST /bench/reset`` (bench only): clears backend command records and returns the
-    ...    vehicle to factory state. Then waits until the vehicle has pushed a new state report, so the
-    ...    test does not read the empty status the backend has right after the reset
-    ...    (``source: none``, see docs/TROUBLESHOOTING.md).
+    ...    vehicle to factory state. Then waits until the backend holds a state report sent by the vehicle
+    ...    AFTER the reset (``connectivity.last_report_at`` later than the moment of the reset), so the
+    ...    test never reads a status from before the reset. All containers share the host clock
+    ...    (docs/LOG_FORMAT.md), so the test time and the backend timestamps are comparable.
+    ${reset_at}=    Evaluate    datetime.datetime.now(datetime.timezone.utc)    modules=datetime
     ${resp}=    Backend POST    /bench/reset
     Should Be Equal As Integers    ${resp.status_code}    200    bench reset failed: ${resp.text}
     Wait Until Keyword Succeeds    ${STATE_REPORT_TIMEOUT}    ${POLL_INTERVAL}
-    ...    Vehicle State Report Should Be Received
+    ...    Vehicle State Report Should Be Newer Than    ${reset_at}
 
-Vehicle State Report Should Be Received
-    [Documentation]    The backend status comes from a vehicle state report (``source = telematics_report``).
+Vehicle State Report Should Be Newer Than
+    [Documentation]    The backend status comes from a vehicle state report (``source = telematics_report``)
+    ...    whose ``connectivity.last_report_at`` is later than ``moment`` (a timezone-aware UTC datetime).
+    [Arguments]    ${moment}
     ${status}=    Get Vehicle Status
     Should Be Equal    ${status}[source]    telematics_report    no state report from the vehicle yet
+    ${last}=    Evaluate    $status.get('connectivity', {}).get('last_report_at')
+    Should Not Be Equal    ${last}    ${None}    status has no connectivity.last_report_at
+    ${newer}=    Evaluate    datetime.datetime.fromisoformat($last.replace('Z', '+00:00')) > $moment
+    ...    modules=datetime
+    Should Be True    ${newer}    last state report ${last} is not newer than ${moment}
 
 Get Vehicle Status
     [Documentation]    Returns the JSON body of ``GET /vehicle/status`` (fails if it is not HTTP 200).
