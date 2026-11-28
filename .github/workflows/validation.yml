@@ -48,6 +48,12 @@ jobs:
             echo "Running the regression tests (slow tests excluded)"
           fi
 
+      # The toolbox runs as root, so a folder it creates is owned by root and the runner user cannot write in it
+      # later ("mkdir: Permission denied" in "Collect bench logs"). Created here first, the folders belong to the
+      # runner user; Robot (root) can still write its reports inside them.
+      - name: Create the results folders
+        run: mkdir -p results/bench
+
       - name: Run the Robot Framework suite
         run: |
           docker compose run --rm -T toolbox robot \
@@ -60,7 +66,6 @@ jobs:
       - name: Collect bench logs
         if: always()
         run: |
-          mkdir -p results/bench
           docker compose ps > results/bench/compose_ps.txt
           docker compose logs --no-color > results/bench/compose.log
           cp traces/logs/*.dlt results/bench/ 2>/dev/null || true
