@@ -19,16 +19,25 @@ docker compose run --rm toolbox robot --variablefile robot/variables/bench_ci.py
 [`.github/workflows/validation.yml`](.github/workflows/validation.yml) (GitHub Actions) starts the bench with
 `docker compose up -d --build --wait`, builds the toolbox and runs the suite **inside the toolbox** with
 `robot/variables/bench_ci.py`, the same environment as the local toolbox runs (adb, tshark and Robot Framework
-come with the image, nothing is installed on the runner). Then it always uploads the artefact `robot-results`
-(`report.html`, `log.html`, `output.xml`, `xunit.xml` and the bench logs: `docker compose ps/logs`, `traces/logs/*.dlt`)
-and stops the bench.
+come with the image, nothing is installed on the runner). It runs in two stages:
 
-| Trigger | Tests |
+1. **Smoke tests first** (`--include smoke`, 3 tests). If one fails the job is red and nothing else runs: without a
+   working bench the other results would mean nothing.
+2. **The rest**, chosen by [`.github/scripts/select_tests.sh`](.github/scripts/select_tests.sh) (the decision and the
+   changed files are printed in the job log):
+
+| Trigger | Tests after the smoke stage |
 |---|---|
-| push, pull request | `--include regression` (26 tests, `slow` excluded) |
-| nightly at 02:00 UTC, manual "Run workflow" (scope `full`) | the whole suite (28 tests) |
+| push or pull request that changes the bench (`env/` or `docker-compose.yml`) | the whole suite (25 tests, `slow` included) |
+| any other push or pull request (tests, docs, …) | `--include regression` (23 tests, `slow` excluded) |
+| nightly at 02:00 UTC | the whole suite |
+| manual "Run workflow" | the scope chosen: `full` or `regression` |
 
-The job is red when a test fails; with the defects found in this build (`docs/rca/`) it is expected to be red.
+A push is compared with the previous commit of the branch (with `main` for the first push of a new branch), a pull
+request with its base. Both stages are merged with `rebot` into one report, and the artefact `robot-results` is always
+uploaded (`report.html`, `log.html`, `output.xml`, `xunit.xml` and the bench logs: `docker compose ps/logs`,
+`traces/logs/*.dlt`); then the bench is stopped. The job is red when a test fails; with the defects found in this build
+(`docs/rca/`) it is expected to be red.
 
 ## Repository layout
 | Path | Content |
