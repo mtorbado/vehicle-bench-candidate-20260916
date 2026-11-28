@@ -13,6 +13,11 @@ import os
 BACKEND_URL = os.environ.get("BACKEND_URL", f"http://localhost:{os.environ.get('BACKEND_PORT', '8001')}")
 API_KEY = os.environ.get("VEHICLE_API_KEY", "dev-key-001")
 
+# --- ADB to the gateway ECU (TCU-GW-2) ------------------------------------------------------------
+# docker compose publishes the gateway adbd on localhost:5555 (`.env`: ADB_PORT). 127.0.0.1 instead of
+# "localhost" because adb names the device after this exact string (docs/ADB_GUIDE.md).
+ADB_SERIAL = os.environ.get("ADB_SERIAL", f"127.0.0.1:{os.environ.get('ADB_PORT', '5555')}")
+
 # --- Timing, all justified by docs/REQUIREMENTS.md or docs/API_REFERENCE.md -----------------------
 # REQ-API-003: every accepted command reaches COMPLETED/FAILED within 5 s.
 COMMAND_TERMINAL_TIMEOUT = "5s"
@@ -20,6 +25,9 @@ COMMAND_TERMINAL_TIMEOUT = "5s"
 STATE_REPORT_TIMEOUT = "10s"
 # Polling period while waiting; 10x faster than the 5 s state report period.
 POLL_INTERVAL = "500ms"
+# Upper bound for one adb call (connect, getprop, cat of a small file). Not a requirement: a local adb
+# over TCP answers in well under a second, so 20 s only catches a hung adb server or a gateway that is down.
+ADB_COMMAND_TIMEOUT = "20s"
 
 # --- Test data ------------------------------------------------------------------------------------
 # Vehicle identification number of the bench vehicle (docs/API_REFERENCE.md, /vehicle/status example).
