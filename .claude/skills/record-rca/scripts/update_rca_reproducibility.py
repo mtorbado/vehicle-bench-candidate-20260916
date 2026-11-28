@@ -60,13 +60,18 @@ def history_rows(text: str):
 
 
 def reproducibility(rows):
-    results = [r.split("|")[4].strip() for r in rows]
-    n, fails = len(results), sum(1 for r in results if r == "FAIL")
-    if n == 0:
+    """One run counts once (several linked tests can run in the same run): FAIL if any of them failed."""
+    runs = {}
+    for r in rows:
+        cells = r.split("|")
+        run_id, result = cells[1].strip(), cells[4].strip()
+        runs[run_id] = "FAIL" if result == "FAIL" or runs.get(run_id) == "FAIL" else result
+    if not runs:
         return "not run yet"
+    n, fails = len(runs), sum(1 for v in runs.values() if v == "FAIL")
     kind = "always" if fails == n else ("not reproduced" if fails == 0 else "intermittent")
-    last = rows[-1].split("|")[1].strip()
-    return f"{kind}: failed in {fails} of {n} runs (last run {last}: {results[-1]})"
+    last = max(runs)
+    return f"{kind}: failed in {fails} of {n} runs (last run {last}: {runs[last]})"
 
 
 def update(rca: pathlib.Path, runs, dry_run: bool) -> int:
@@ -87,9 +92,10 @@ def update(rca: pathlib.Path, runs, dry_run: bool) -> int:
         rows_cell = f"{failed} of {total}" if total else "-"
         added.append(f"| {run_id} | {where} | {test_cell} | {status} | {rows_cell} |")
         known.add((run_id, test_cell))
-    if not added:
-        return 0
     rows = sorted(rows + added, key=lambda r: r.split("|")[1].strip())
+    current = REPRO_RE.search(text)
+    if not added and current and current.group(0) == f"| Reproducibility | {reproducibility(rows)} |":
+        return 0
     block = f"{START}\n{HEADER}\n" + "\n".join(rows) + f"\n{END}"
     if START in text:
         text = text.split(START, 1)[0] + block + text.split(END, 1)[1]
