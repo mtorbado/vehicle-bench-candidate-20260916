@@ -13,6 +13,8 @@ Library           DateTime
 *** Variables ***
 @{COMMAND_ENDPOINTS}    /vehicle/lock    /vehicle/unlock    /climate/start    /climate/stop
 ...                     /charging/start    /charging/stop
+# A valid UUID that no command ever had, to ask for a command id that does not exist (REQ-API-004).
+${UNKNOWN_REQUEST_ID}    00000000-0000-4000-8000-000000000000
 
 
 *** Keywords ***
@@ -75,6 +77,61 @@ no command reaches the vehicle
     ${received}=    Evaluate    [e for e in $journal if float(e.get('received_at', 0)) >= ${sent_epoch}]
     ${lines}=    Evaluate    "\\n".join(f"{e.get('command')} req={e.get('request_id')} state={e.get('state')}" for e in $received)
     Should Be Empty    ${received}    the vehicle received ${{len($received)}} command(s) after the request:\n${lines}
+
+the tester calls "${method:GET|POST}" "${endpoint}" without an API key
+    [Documentation]    Sends the request on the ``backend_nokey`` session (no ``X-API-Key`` header) and remembers the
+    ...    response in ``${LAST_RESPONSE}`` (REQ-API-001). The ``Then`` step decides the expected code.
+    ${resp}=    Run Keyword    Backend ${method}    ${endpoint}    session=backend_nokey
+    Set Test Variable    ${LAST_RESPONSE}    ${resp}
+
+the tester requests a "${collection}" id that does not exist
+    [Documentation]    ``GET <collection><UNKNOWN_REQUEST_ID>``, e.g. ``/vehicle/commands/00000000-…``; the response is
+    ...    remembered in ``${LAST_RESPONSE}`` (REQ-API-004).
+    ${resp}=    Backend GET    ${collection}${UNKNOWN_REQUEST_ID}
+    Set Test Variable    ${LAST_RESPONSE}    ${resp}
+
+the command answers HTTP ${code:\d+} within ${max_ms:\d+}ms
+    [Documentation]    REQ-API-002: status code and response time of the last command (``${LAST_RESPONSE}``). The time
+    ...    is the one measured by the HTTP client, from sending the request to receiving the response headers.
+    Should Be Equal As Integers    ${LAST_RESPONSE.status_code}    ${code}
+    ...    ${LAST_RESPONSE.request.method} ${LAST_RESPONSE.request.path_url} -> ${LAST_RESPONSE.status_code} ${LAST_RESPONSE.text}
+    ${elapsed_ms}=    Evaluate    round($LAST_RESPONSE.elapsed.total_seconds() * 1000)
+    Should Be True    ${elapsed_ms} < ${max_ms}    response took ${elapsed_ms} ms (max ${max_ms} ms)
+
+the body contains the request_id
+    [Documentation]    The response body has a ``request_id`` in UUID format; stored in ``${LAST_REQUEST_ID}`` for the
+    ...    next steps.
+    ${body}=    Set Variable    ${LAST_RESPONSE.json()}
+    Dictionary Should Contain Key    ${body}    request_id    no request_id in ${LAST_RESPONSE.text}
+    Should Match Regexp    ${body}[request_id]
+    ...    ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$    request_id is not a UUID
+    Set Test Variable    ${LAST_REQUEST_ID}    ${body}[request_id]
+
+the body contains status = ${expected}
+    [Documentation]    The ``status`` field of the response body equals ``expected`` (e.g. ``ACCEPTED``).
+    ${body}=    Set Variable    ${LAST_RESPONSE.json()}
+    Dictionary Should Contain Key    ${body}    status    no status in ${LAST_RESPONSE.text}
+    Should Be Equal    ${body}[status]    ${expected}
+
+the body contains the submitted_at in correct format
+    [Documentation]    REQ-API-002: ``submitted_at`` is ISO 8601 UTC with millisecond precision and ``Z`` suffix,
+    ...    e.g. ``2026-09-15T17:20:08.412Z``.
+    ${body}=    Set Variable    ${LAST_RESPONSE.json()}
+    Dictionary Should Contain Key    ${body}    submitted_at    no submitted_at in ${LAST_RESPONSE.text}
+    Should Match Regexp    ${body}[submitted_at]    ^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$
+    ...    submitted_at ${body}[submitted_at] is not ISO 8601 UTC with milliseconds
+
+within ${seconds:\d+} seconds the command record reaches COMPLETED or FAILED
+    [Documentation]    REQ-API-003: polls ``GET /vehicle/commands/${LAST_REQUEST_ID}`` until it leaves ``ACCEPTED``;
+    ...    fails after ``seconds``. Stores the final record in ``${LAST_RECORD}``.
+    ${record}=    Wait For Command Terminal State    ${LAST_REQUEST_ID}    timeout=${seconds}s
+    Set Test Variable    ${LAST_RECORD}    ${record}
+
+the command record contains a reason
+    [Documentation]    REQ-API-003: the final record read by the previous step has a non-empty ``reason``.
+    Dictionary Should Contain Key    ${LAST_RECORD}    reason    no reason in ${LAST_RECORD}
+    Should Not Be Empty    ${LAST_RECORD}[reason]
+    ...    ${LAST_REQUEST_ID} reached ${LAST_RECORD}[status] without a reason
 
 Send And Remember
     [Documentation]    Helper, not a Gherkin step: sends a command and stores ``${LAST_RESPONSE}`` and

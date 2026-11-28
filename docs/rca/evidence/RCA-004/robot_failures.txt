@@ -1,0 +1,10 @@
+# Robot run of 2026-11-28 14:10:09Z (toolbox, bench_ci.py): robot/tests/02_api/api_contract.robot, from results/output.xml
+# Test: 'Command endpoint returns the accepted contract and reaches final status' (req:REQ-API-002 req:REQ-API-003)
+# One row per command endpoint; for passing rows the final record logged by the test, for failing rows the failure.
+
+  /vehicle/lock    PASS   LOCK a3fc6d9d-6f44-43df-99e0-ce302d8b8497 -> COMPLETED (reason=OK)
+  /vehicle/unlock  PASS   UNLOCK f642cbf8-afe9-4c2d-a1ca-ca958f7147c0 -> FAILED (reason=ECU_TIMEOUT)
+  /climate/start   PASS   CLIMATE_START eba14455-c86b-490b-b6d9-74d812deb95b -> COMPLETED (reason=OK)
+  /climate/stop    PASS   CLIMATE_STOP 0a9949d7-db1f-4863-9782-aa3e9b389d9f -> COMPLETED (reason=OK)
+  /charging/start  PASS   CHARGING_START 7caa4eca-2b77-41df-a025-7f1ef28d542a -> COMPLETED (reason=OK)
+  /charging/stop   FAIL   Keyword 'Command Should Be Terminal' failed after retrying for 5 seconds. The last error was: command c647b698-27e0-4cdc-b3fc-b85924017265 is still ACCEPTED

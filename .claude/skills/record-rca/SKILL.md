@@ -50,9 +50,31 @@ Every RCA has, on top of the template:
      - **No:** create `RCA-<next NNN>-<short-title>.md` from the template, with **Detected by**, the evidence
        available on disk (API responses from `output.xml`, DLT lines by `req=` id), and a section listing the
        evidence still to collect. Then run the script so the first run appears in the history.
+       Every new RCA also gets, always, the two corroborations of the next section (curl reproduction and
+       OpenAPI contract).
    - If unsure whether it is the same defect, say so and ask me before merging two RCAs or creating a duplicate.
 4. **A test linked to an RCA now passes:** do not close or delete the RCA. The script records the PASS; say in the
    report that the defect was not reproduced in that run and whether it looks fixed or intermittent.
+
+## Two corroborations for every new RCA (always)
+
+A supplier must be able to check the defect without our suite, and must see what was promised. For every new RCA:
+
+1. **Manual reproduction with `curl`**, independent of Robot:
+   - write `docs/rca/evidence/RCA-<NNN>/repro_curl.sh`: plain `sh` + `curl` only (no adb, no Python), a header with
+     how to run it and what REQ-xxx expects, `BACKEND` defaulting to the bench port 8000 (overridable with
+     `BACKEND=...`), the bench reset before and after, and one `== n.` title per step. When the vehicle side is needed,
+     read it from the gateway telematics receiver published on the host (`GET :8081/telematics/state`, VHAL mirror);
+   - check its syntax (`sh -n`), then **ask before running it** (it sends real commands to the bench);
+   - when run, save its output as `repro_curl_output.txt` (header: who ran it, where, when, exact command) and the DLT
+     lines of its request id as `dlt_curl_repro.txt`, and cite them in sections 2 and 3 of the RCA.
+2. **OpenAPI contract evidence**: read `GET /openapi.json` (a copy taken earlier in the session is fine; say when it was
+   taken) and save an excerpt as `openapi_<topic>.txt` with the paths, descriptions and schemas that concern the defect
+   (field limits, enums, documented lifecycle, what a status field is said to contain), ending with a short
+   "Contract: … / Observed: …" comparison. Cite it in section 3.1. If the contract says nothing relevant, write that
+   explicitly in the RCA instead of skipping the check: "the contract does not cover X" is also a finding.
+
+Both are listed in section 8 ("Evidence still to collect") until they exist; remove them from there when done.
 
 ## Writing rules
 

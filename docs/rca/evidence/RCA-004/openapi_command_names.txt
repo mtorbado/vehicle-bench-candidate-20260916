@@ -1,0 +1,29 @@
+# GET http://localhost:8001/openapi.json (backend CVB_API_1.8.3), taken 2026-11-28T12:40:11Z
+# Command: curl -s http://localhost:8001/openapi.json
+# Excerpt: the published name of the charging stop command and the documented lifecycle of a command.
+
+paths./charging/stop.post: description='Stop the active charging session.' responses=['200', '422']
+paths./vehicle/commands/{request_id}.get: description='Lifecycle of one remote command: ACCEPTED -> COMPLETED | FAILED.' responses=['200', '404', '422']
+paths./internal/commands/{request_id}/result.post: description=None responses=['204', '422']
+
+components.schemas.CommandRecord.properties.status: {"type": "string", "enum": ["ACCEPTED", "COMPLETED", "FAILED"], "title": "Status"}
+components.schemas.CommandResult.properties.status: {"type": "string", "enum": ["COMPLETED", "FAILED"], "title": "Status"}
+components.schemas.CommandRecord.properties.command: {"type": "string", "enum": ["LOCK", "UNLOCK", "CLIMATE_START", "CLIMATE_STOP", "CHARGING_START", "CHARGING_STOP"], "title": "Command"}
+
+Contract: the command name is CHARGING_STOP (closed enum of the backend), and a command goes
+ACCEPTED -> COMPLETED | FAILED; the vehicle reports the outcome with POST /internal/commands/{request_id}/result
+(status COMPLETED or FAILED, reason required).
+Observed (RCA-004): the gateway only knows CHARGE_STOP (log: "known=CHARGE_STOP,CHARGING_START,..."), drops
+CHARGING_STOP and never calls /internal/commands/{request_id}/result, so the record stays ACCEPTED.
+
+Finding: a naming (spelling) mismatch of one command between the published contract and the gateway.
+
+  | Where                                  | Charging start  | Charging stop   |
+  |----------------------------------------|-----------------|-----------------|
+  | OpenAPI contract (CommandRecord enum)   | CHARGING_START  | CHARGING_STOP   |
+  | Backend, what it sends (DLT CLD1 CMD)  | CHARGING_START  | CHARGING_STOP   |
+  | Gateway, what it knows (DLT TCU1 CMD)  | CHARGING_START  | CHARGE_STOP     |
+
+Contract and backend agree; only the gateway differs, and only for the stop command ("CHARGE_" instead of
+"CHARGING_"), while the start command has the same name on the three. It is not a protocol or timing problem: the
+command arrives intact (params={}) and is rejected only because its name is not in the gateway table.

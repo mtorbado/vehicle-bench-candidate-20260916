@@ -1,0 +1,32 @@
+# CHARGING_STOP on the gateway: every reception in traces/logs/tcu.dlt since the gateway log starts (2026-11-27),
+# and the full trace of the request of the Robot run (req=c647b698-27e0-4cdc-b3fc-b85924017265) on the three nodes.
+# Commands:
+#   grep -h 'remote command received\|no handler for command' traces/logs/tcu.dlt | grep CHARGING_STOP
+#   grep -h 'no handler for command, dropping' traces/logs/tcu.dlt | grep -vc CHARGING_STOP     -> 0 (no other command dropped)
+#   grep -h 'req=c647b698' traces/logs/*.dlt | sort
+
+## Every CHARGING_STOP received by the gateway, and what it did
+2026-11-27T17:17:34.796548Z 002629.367 TCU1 TCU  CMD  INFO  0x0AD4 remote command received req=7453d86e-1d1f-4532-a831-edc408fa6a01 command=CHARGING_STOP params={}
+2026-11-27T17:17:36.416475Z 002630.987 TCU1 TCU  CMD  WARN  0x0AED no handler for command, dropping req=7453d86e-1d1f-4532-a831-edc408fa6a01 command=CHARGING_STOP known=CHARGE_STOP,CHARGING_START,CLIMATE_START,CLIMATE_STOP,LOCK,UNLOCK
+2026-11-27T17:18:00.344172Z 002654.915 TCU1 TCU  CMD  INFO  0x0B33 remote command received req=c9a85417-24f5-41e7-99dc-30a877a66b01 command=CHARGING_STOP params={}
+2026-11-27T17:18:01.846909Z 002656.417 TCU1 TCU  CMD  WARN  0x0B4C no handler for command, dropping req=c9a85417-24f5-41e7-99dc-30a877a66b01 command=CHARGING_STOP known=CHARGE_STOP,CHARGING_START,CLIMATE_START,CLIMATE_STOP,LOCK,UNLOCK
+2026-11-28T07:24:07.015576Z 008199.537 TCU1 TCU  CMD  INFO  0x2259 remote command received req=a22c067e-4f1a-4591-a957-c4c3811d30cf command=CHARGING_STOP params={}
+2026-11-28T07:24:07.016253Z 008199.537 TCU1 TCU  CMD  WARN  0x225A no handler for command, dropping req=a22c067e-4f1a-4591-a957-c4c3811d30cf command=CHARGING_STOP known=CHARGE_STOP,CHARGING_START,CLIMATE_START,CLIMATE_STOP,LOCK,UNLOCK
+2026-11-28T07:34:41.498705Z 008834.020 TCU1 TCU  CMD  INFO  0x252D remote command received req=ef2eada9-6017-4c2b-8f82-a8a621dbadd3 command=CHARGING_STOP params={}
+2026-11-28T07:34:41.499247Z 008834.020 TCU1 TCU  CMD  WARN  0x252E no handler for command, dropping req=ef2eada9-6017-4c2b-8f82-a8a621dbadd3 command=CHARGING_STOP known=CHARGE_STOP,CHARGING_START,CLIMATE_START,CLIMATE_STOP,LOCK,UNLOCK
+2026-11-28T07:35:12.460599Z 008864.982 TCU1 TCU  CMD  INFO  0x2585 remote command received req=99c8365c-b9e1-4c83-b0dc-6275b695daaa command=CHARGING_STOP params={}
+2026-11-28T07:35:12.461314Z 008864.982 TCU1 TCU  CMD  WARN  0x2586 no handler for command, dropping req=99c8365c-b9e1-4c83-b0dc-6275b695daaa command=CHARGING_STOP known=CHARGE_STOP,CHARGING_START,CLIMATE_START,CLIMATE_STOP,LOCK,UNLOCK
+2026-11-28T07:35:33.618975Z 008886.140 TCU1 TCU  CMD  INFO  0x25D4 remote command received req=089d6d73-b2be-490c-ba5b-0f523392a81b command=CHARGING_STOP params={}
+2026-11-28T07:35:33.619569Z 008886.141 TCU1 TCU  CMD  WARN  0x25D5 no handler for command, dropping req=089d6d73-b2be-490c-ba5b-0f523392a81b command=CHARGING_STOP known=CHARGE_STOP,CHARGING_START,CLIMATE_START,CLIMATE_STOP,LOCK,UNLOCK
+2026-11-28T09:30:59.136833Z 015811.658 TCU1 TCU  CMD  INFO  0x4250 remote command received req=ce3803c1-210c-41a4-a4f8-91b9eeb973ef command=CHARGING_STOP params={}
+2026-11-28T09:30:59.137408Z 015811.658 TCU1 TCU  CMD  WARN  0x4251 no handler for command, dropping req=ce3803c1-210c-41a4-a4f8-91b9eeb973ef command=CHARGING_STOP known=CHARGE_STOP,CHARGING_START,CLIMATE_START,CLIMATE_STOP,LOCK,UNLOCK
+2026-11-28T14:10:14.690506Z 032567.212 TCU1 TCU  CMD  INFO  0x88D4 remote command received req=c647b698-27e0-4cdc-b3fc-b85924017265 command=CHARGING_STOP params={}
+2026-11-28T14:10:14.691074Z 032567.212 TCU1 TCU  CMD  WARN  0x88D5 no handler for command, dropping req=c647b698-27e0-4cdc-b3fc-b85924017265 command=CHARGING_STOP known=CHARGE_STOP,CHARGING_START,CLIMATE_START,CLIMATE_STOP,LOCK,UNLOCK
+
+## Commands dropped by the gateway that are NOT CHARGING_STOP: 0
+
+## Robot run request c647b698 (14:10:14Z), three nodes, time ordered
+2026-11-28T14:10:14.679945Z 032564.871 CLD1 API  CMD  INFO  0x38BD dispatching to vehicle req=c647b698-27e0-4cdc-b3fc-b85924017265 command=CHARGING_STOP tcu=http://ecu-gateway:8081
+2026-11-28T14:10:14.690506Z 032567.212 TCU1 TCU  CMD  INFO  0x88D4 remote command received req=c647b698-27e0-4cdc-b3fc-b85924017265 command=CHARGING_STOP params={}
+2026-11-28T14:10:14.691074Z 032567.212 TCU1 TCU  CMD  WARN  0x88D5 no handler for command, dropping req=c647b698-27e0-4cdc-b3fc-b85924017265 command=CHARGING_STOP known=CHARGE_STOP,CHARGING_START,CLIMATE_START,CLIMATE_STOP,LOCK,UNLOCK
+2026-11-28T14:10:14.691908Z 032564.883 CLD1 API  CMD  INFO  0x38BE accepted by tcu req=c647b698-27e0-4cdc-b3fc-b85924017265 tcu_result=QUEUED queue_depth=1

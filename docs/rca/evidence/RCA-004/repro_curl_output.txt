@@ -1,0 +1,18 @@
+# Output of: BACKEND=http://localhost:8001 sh docs/rca/evidence/RCA-004/repro_curl.sh   (host, run by Claude with the tester's permission, 2026-11-28T14:21:11Z)
+== 1. reset the bench (factory state)
+{"result":"OK","tcu":{"result":"OK"},"server_time":"2026-11-28T14:21:11.057Z"}
+== 2. POST /charging/start (target 80 %), then wait for the next state report
+{"request_id":"99890d85-12e6-4800-ac15-a60e058fe1d4","command":"CHARGING_START","status":"ACCEPTED","submitted_at":"2026-11-28T14:21:17.092Z","message":"command queued on vehicle; poll /vehicle/commands/{request_id}"}
+HTTP 200
+   backend: "charging":{"state":"CHARGING","soc_percent":44,"target_soc_percent":80,"power_kw":11.0}
+   gateway: "EV_CHARGE_STATE": "CHARGING"
+== 3. POST /charging/stop
+{"request_id":"924731c2-fb13-4049-9ad8-cc11596ecba6","command":"CHARGING_STOP","status":"ACCEPTED","submitted_at":"2026-11-28T14:21:23.190Z","message":"command queued on vehicle; poll /vehicle/commands/{request_id}"}
+HTTP 200
+== 4. stop command record 6 s later (REQ-API-003 allows 5 s): GET /vehicle/commands/924731c2-fb13-4049-9ad8-cc11596ecba6
+{"request_id":"924731c2-fb13-4049-9ad8-cc11596ecba6","command":"CHARGING_STOP","params":{},"status":"ACCEPTED","reason":null,"submitted_at":"2026-11-28T14:21:23.190Z","completed_at":null,"elapsed_ms":null,"tcu_ack":{"request_id":"924731c2-fb13-4049-9ad8-cc11596ecba6","result":"QUEUED","queue_depth":1,"tcu_sw":"TCU_GW2_SW_4.12.0"}}
+== 5. charging state after the stop (REQ-CHG-002 expects IDLE within 10 s)
+   backend: "charging":{"state":"CHARGING","soc_percent":47,"target_soc_percent":80,"power_kw":11.0}
+   gateway: "EV_CHARGE_STATE": "CHARGING"
+== 6. reset the bench again
+{"result":"OK","tcu":{"result":"OK"},"server_time":"2026-11-28T14:21:34.347Z"}
