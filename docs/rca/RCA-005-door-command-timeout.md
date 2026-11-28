@@ -6,7 +6,7 @@
 | Severity | S2 function lost: about one door command in three is reported to the app as failed while the doors did move, so the app shows the wrong lock state to the user |
 | Component suspected | gateway (TCU-GW-2): gRPC deadline of `SetDoorLock` (600 ms) shorter than the Body ECU door actuation (up to 800 ms on the bench, up to 1 s by requirement) |
 | Detected by | `03_e2e/central_locking.robot` › `Lock and unlock cycles never fail`<br>`04_diagnostics/grpc_deadlines.robot` › `No SetDoorLock stream is cancelled by the gateway`<br>`04_diagnostics/logs_and_traceability.robot` › `Nominal flows produce no gateway errors` |
-| Reproducibility | always: failed in 2 of 2 runs (last run 2026-11-28T16:48:05: FAIL) |
+| Reproducibility | always: failed in 3 of 3 runs (last run 2026-11-28T17:44:29: FAIL) |
 | Build | TCU_GW2_SW_4.12.0, CVB_API_1.8.3, BCM4_SW_2.7.1 |
 
 ## 1. Observed behaviour
@@ -59,6 +59,11 @@ TCU1 TCU  CMD  ERROR command finished req=145ac1fe-… command=LOCK result=FAILE
 ```
 
 The CI run is not in the run history below: only its console log was available, not its `output.xml`.
+
+The next CI run (2026-11-28 17:44:29, artefact `robot-results` with the bench logs) confirms the mechanism: the same test
+**passed**, its door actuations were 292 ms (unlock `492808af…`) and 276 ms (lock `2f61ebd6…`) in `bench/body_ecu.dlt`; of
+the 15 door commands of that run, the only `FAILED` one had an actuation of 787 ms and the `COMPLETED` ones 254-591 ms.
+This run is in the run history (`ci`).
 
 ## 3. Evidence
 
@@ -210,4 +215,6 @@ Appended by `update_rca_reproducibility.py` (skill `record-rca`); do not edit by
 | 2026-11-28T14:26:32 | toolbox | `03_e2e/central_locking.robot` › Lock and unlock cycles never fail | FAIL | - |
 | 2026-11-28T16:48:05 | toolbox | `04_diagnostics/grpc_deadlines.robot` › No SetDoorLock stream is cancelled by the gateway | FAIL | - |
 | 2026-11-28T16:48:05 | toolbox | `04_diagnostics/logs_and_traceability.robot` › Nominal flows produce no gateway errors | PASS | - |
+| 2026-11-28T17:44:29 | ci | `04_diagnostics/grpc_deadlines.robot` › No SetDoorLock stream is cancelled by the gateway | FAIL | - |
+| 2026-11-28T17:44:29 | ci | `04_diagnostics/logs_and_traceability.robot` › Nominal flows produce no gateway errors | PASS | - |
 <!-- run-history:end -->

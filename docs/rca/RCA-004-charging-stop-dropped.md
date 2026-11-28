@@ -6,7 +6,7 @@
 | Severity | S2 function lost: remote charging cannot be stopped, and the app is never told (the command stays `ACCEPTED`) |
 | Component suspected | gateway (TCU-GW-2): command dispatch table (name of the charging stop command) |
 | Detected by | `02_api/api_contract.robot` › `Command endpoint returns the accepted contract and reaches final status`<br>`03_e2e/charging.robot` › `Charging stop stops charging on all nodes`<br>`04_diagnostics/body_ecu_interaction.robot` › `Gateway forwards every command exactly once`<br>`04_diagnostics/logs_and_traceability.robot` › `Every remote command is traceable across nodes` |
-| Reproducibility | always: failed in 4 of 4 runs (last run 2026-11-28T16:54:14: FAIL) |
+| Reproducibility | always: failed in 5 of 5 runs (last run 2026-11-28T17:44:29: FAIL) |
 | Build | TCU_GW2_SW_4.12.0, CVB_API_1.8.3, BCM4_SW_2.7.1 |
 
 ## 1. Observed behaviour
@@ -200,4 +200,8 @@ row ("1 of 6").
 | 2026-11-28T16:48:05 | toolbox | `04_diagnostics/body_ecu_interaction.robot` › Gateway forwards every command exactly once | FAIL | 1 of 6 |
 | 2026-11-28T16:48:05 | toolbox | `04_diagnostics/logs_and_traceability.robot` › Every remote command is traceable across nodes | FAIL | 6 of 6 |
 | 2026-11-28T16:54:14 | toolbox | `04_diagnostics/logs_and_traceability.robot` › Every remote command is traceable across nodes | FAIL | 1 of 6 |
+| 2026-11-28T17:44:29 | ci | `02_api/api_contract.robot` › Command endpoint returns the accepted contract and reaches final status | FAIL | 1 of 6 |
+| 2026-11-28T17:44:29 | ci | `03_e2e/charging.robot` › Charging stop stops charging on all nodes | FAIL | 5 of 5 |
+| 2026-11-28T17:44:29 | ci | `04_diagnostics/body_ecu_interaction.robot` › Gateway forwards every command exactly once | FAIL | 1 of 6 |
+| 2026-11-28T17:44:29 | ci | `04_diagnostics/logs_and_traceability.robot` › Every remote command is traceable across nodes | FAIL | 1 of 6 |
 <!-- run-history:end -->

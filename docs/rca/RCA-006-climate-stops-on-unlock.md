@@ -6,7 +6,7 @@
 | Severity | S3 degraded: the cabin pre-conditioning stops when the user unlocks the car, without being asked to |
 | Component suspected | Body ECU (BCM-4): calibration `hvac_reset_on_door_unlock` (named in its own log) |
 | Detected by | `03_e2e/central_locking.robot` › `Lock and unlock do not change climate or charging` |
-| Reproducibility | always: failed in 1 of 1 runs (last run 2026-11-28T14:26:32: FAIL) |
+| Reproducibility | always: failed in 2 of 2 runs (last run 2026-11-28T17:44:29: FAIL) |
 | Build | TCU_GW2_SW_4.12.0, CVB_API_1.8.3, BCM4_SW_2.7.1 |
 
 ## 1. Observed behaviour
@@ -134,4 +134,5 @@ Appended by `update_rca_reproducibility.py` (skill `record-rca`); do not edit by
 | Run (runner clock) | Where | Test | Result | Failed rows |
 |---|---|---|---|---|
 | 2026-11-28T14:26:32 | toolbox | `03_e2e/central_locking.robot` › Lock and unlock do not change climate or charging | FAIL | - |
+| 2026-11-28T17:44:29 | ci | `03_e2e/central_locking.robot` › Lock and unlock do not change climate or charging | FAIL | - |
 <!-- run-history:end -->
