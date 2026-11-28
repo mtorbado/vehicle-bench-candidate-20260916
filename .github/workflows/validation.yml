@@ -1,0 +1,83 @@
+# Vehicle bench validation: starts the bench, runs the Robot Framework suite against it and publishes the reports.
+#
+# The suite runs inside the toolbox container (docker compose service "toolbox", profile "tools"): the same image
+# used for the local runs, with adb, tshark, Robot Framework and the gRPC tooling, attached to the vehicle network,
+# so robot/variables/bench_ci.py (service names) is used and nothing has to be installed on the runner.
+#
+# What runs:
+#   - push / pull request: tests tagged "regression" (every test except the long "slow" measurements);
+#   - nightly schedule and manual run ("Run workflow", scope "full"): the whole suite, "slow" tests included.
+# The job is red when a test fails. Red because the tests found real defects of the bench is the expected result
+# (docs/DELIVERABLES.md, "CI expectations"; defects in docs/rca/).
+name: vehicle-bench-validation
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 2 * * *"          # nightly full run, 02:00 UTC
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: "regression (every test except slow) or full (slow included)"
+        type: choice
+        options: [regression, full]
+        default: full
+
+jobs:
+  robot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start the bench
+        run: docker compose up -d --build --wait
+
+      - name: Build the toolbox (adb, tshark, Robot Framework)
+        run: docker compose --profile tools build toolbox
+
+      - name: Select the tests
+        id: scope
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.scope }}" = "full" ]; then
+            echo "args=" >> "$GITHUB_OUTPUT"
+            echo "Running the full suite (slow tests included)"
+          else
+            echo "args=--include regression" >> "$GITHUB_OUTPUT"
+            echo "Running the regression tests (slow tests excluded)"
+          fi
+
+      - name: Run the Robot Framework suite
+        run: |
+          docker compose run --rm -T toolbox robot \
+            --variablefile robot/variables/bench_ci.py \
+            --outputdir results \
+            --xunit xunit.xml \
+            ${{ steps.scope.outputs.args }} \
+            robot/tests
+
+      - name: Collect bench logs
+        if: always()
+        run: |
+          mkdir -p results/bench
+          docker compose ps > results/bench/compose_ps.txt
+          docker compose logs --no-color > results/bench/compose.log
+          cp traces/logs/*.dlt results/bench/ 2>/dev/null || true
+
+      - name: Upload Robot reports and bench logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: robot-results
+          path: |
+            results/report.html
+            results/log.html
+            results/output.xml
+            results/xunit.xml
+            results/bench/
+          if-no-files-found: warn
+
+      - name: Stop the bench
+        if: always()
+        run: docker compose down --remove-orphans

@@ -18,7 +18,19 @@ docker compose run --rm toolbox robot --variablefile robot/variables/bench_ci.py
 ```
 
 ### In CI
-`.github/workflows/validation.yml` runs on every push / PR and uploads `report.html`, `log.html`, `output.xml`.
+[`.github/workflows/validation.yml`](.github/workflows/validation.yml) (GitHub Actions) starts the bench with
+`docker compose up -d --build --wait`, builds the toolbox and runs the suite **inside the toolbox** with
+`robot/variables/bench_ci.py`, the same environment as the local toolbox runs (adb, tshark and Robot Framework
+come with the image, nothing is installed on the runner). Then it always uploads the artefact `robot-results`
+(`report.html`, `log.html`, `output.xml`, `xunit.xml` and the bench logs: `docker compose ps/logs`, `traces/logs/*.dlt`)
+and stops the bench.
+
+| Trigger | Tests |
+|---|---|
+| push, pull request | `--include regression` (26 tests, `slow` excluded) |
+| nightly at 02:00 UTC, manual "Run workflow" (scope `full`) | the whole suite (28 tests) |
+
+The job is red when a test fails; with the defects found in this build (`docs/rca/`) it is expected to be red.
 
 ## Repository layout
 | Path | Content |
@@ -59,4 +71,5 @@ how each step was verified: `docs/TEST_STRATEGY.md` §9.
 ## Bench modifications
 None in `env/` or `docker-compose.yml`. On my machine port 8000 was taken by another local service, so I
 moved the backend to 8001: `.env` (copy of `.env.example`) with `BACKEND_PORT=8001`, `BACKEND_URL` in
-`robot/variables/bench_local.py` and `BACKEND_PORT: "8001"` in the CI workflow.
+`robot/variables/bench_local.py` (default port, overridable with `BACKEND_PORT`/`BACKEND_URL`). The CI workflow runs
+the suite inside the vehicle network (service names, `bench_ci.py`), so the published port does not matter there.
