@@ -1,14 +1,17 @@
 *** Settings ***
 Documentation     Gherkin steps about the bench itself and plain reads of the backend.
 Resource          ../rest_api.resource
+Resource          ../logs.resource
 
 
 *** Keywords ***
 the bench is in factory state
     [Documentation]    Background of every feature. Factory reset through ``POST /bench/reset`` (backend
     ...    records, gateway and Body ECU state), then waits for the first state report after the reset.
-    ...    Log marking (to read only the log lines of this test) is added with the logs resource.
+    ...    Finally marks the end of the three log files, so the log steps of the test only read the lines
+    ...    written by this test (the .dlt files keep growing across tests and restarts).
     Reset Bench
+    Mark Log Positions
 
 the tester requests the "${path}"
     [Documentation]    ``GET <path>`` on the backend. Stores the response in ``${LAST_RESPONSE}`` and, when the

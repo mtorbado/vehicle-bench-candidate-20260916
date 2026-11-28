@@ -6,7 +6,7 @@
 | Severity | S3 degraded: the user gets a different temperature than requested, and the app is told the command succeeded |
 | Component suspected | backend: `/climate/start` is bound to a legacy body schema without range limits; gateway and Body ECU do not report the problem either |
 | Detected by | `02_api/climate.robot` › `Climate set point outside the allowed range is rejected` |
-| Reproducibility | always: failed in 3 of 3 runs (last run 2026-11-28T12:59:54: FAIL) |
+| Reproducibility | always: failed in 4 of 4 runs (last run 2026-11-28T13:52:45: FAIL) |
 | Build | TCU_GW2_SW_4.12.0, CVB_API_1.8.3, BCM4_SW_2.7.1 |
 
 ## 1. Observed behaviour
@@ -55,9 +55,8 @@ TEMP=-5 sh docs/rca/evidence/RCA-001/repro_curl.sh                 # any other v
 ```
 
 Run on 2026-11-28 12:40:42Z (host): HTTP 200, `request_id` `c5919332-70f6-48da-aa87-c2a66befda25`, command
-`COMPLETED / OK`. Run again on 13:39:16Z (host): same result, `request_id` `afa9fbcd-2ec6-4a03-a2c3-479f3df79ce2`
-(both runs in [evidence/RCA-001/repro_curl_output.txt](evidence/RCA-001/repro_curl_output.txt), DLT lines of both in
-[evidence/RCA-001/dlt_curl_repro.txt](evidence/RCA-001/dlt_curl_repro.txt)). 2 of 2 manual reproductions.
+`COMPLETED / OK` ([evidence/RCA-001/repro_curl_output.txt](evidence/RCA-001/repro_curl_output.txt), DLT lines in
+[evidence/RCA-001/dlt_curl_repro.txt](evidence/RCA-001/dlt_curl_repro.txt)).
 
 ## 3. Evidence
 
@@ -222,4 +221,5 @@ hand: its `output.xml` was overwritten by the next run, so it comes from the con
 | 2026-11-28T12:15:07 | toolbox | `02_api/climate.robot` › Climate set point outside the allowed range is rejected | FAIL | 4 of 4 |
 | 2026-11-28T12:17:42 | toolbox | `02_api/climate.robot` › Climate set point outside the allowed range is rejected | FAIL | 4 of 4 |
 | 2026-11-28T12:59:54 | toolbox | `02_api/climate.robot` › Climate set point outside the allowed range is rejected | FAIL | 4 of 4 |
+| 2026-11-28T13:52:45 | toolbox | `02_api/climate.robot` › Climate set point outside the allowed range is rejected | FAIL | 4 of 4 |
 <!-- run-history:end -->

@@ -24,6 +24,12 @@ BODY_ECU_ADDR = os.environ.get("BODY_ECU_ADDR", f"127.0.0.1:{os.environ.get('BOD
 # Contract of the Body ECU delivered with the bench; the gRPC client is generated from it at import time.
 PROTO_PATH = os.environ.get("PROTO_PATH", "env/proto/vehicle_ecu.proto")
 
+# --- Logs and captures -----------------------------------------------------------------------------
+# traces/ is bind-mounted into the bench containers (docker-compose.yml), so the DLT logs appear in
+# traces/logs/ on the host; relative to the repository root, which is also /work in the toolbox and the
+# checkout folder in CI.
+TRACES_DIR = os.environ.get("TRACES_DIR", "traces")
+
 # --- Timing, all justified by docs/REQUIREMENTS.md or docs/API_REFERENCE.md -----------------------
 # REQ-API-003: every accepted command reaches COMPLETED/FAILED within 5 s.
 COMMAND_TERMINAL_TIMEOUT = "5s"
