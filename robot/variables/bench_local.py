@@ -48,6 +48,10 @@ POLL_INTERVAL = "500ms"
 # Upper bound for one adb call (connect, getprop, cat of a small file). Not a requirement: a local adb
 # over TCP answers in well under a second, so 20 s only catches a hung adb server or a gateway that is down.
 ADB_COMMAND_TIMEOUT = "20s"
+# Lines read from the end of the gateway command journal (Read Command Journal). A test sends at most a few
+# commands and each one writes 2 lines (received, finished), so 200 lines cover far more than one test, and stay
+# small enough for adb (large outputs through adb shell hang on this gateway, see adb.resource).
+JOURNAL_TAIL_LINES = 200
 # Deadline of one GetBodyState call, in seconds. Not a requirement: a local gRPC read answers in milliseconds,
 # so 2 s only catches a Body ECU that is down (the gateway itself declares the ECU offline after 3 missed 2 s
 # heartbeats, REQ-ECU-001).
