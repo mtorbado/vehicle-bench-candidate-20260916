@@ -23,3 +23,20 @@
 2026-11-28T12:40:55.291029Z 027209.726 BCM4 BODY STAT INFO  0x19FB body state reset reason=bench_reset soc=42 doors_locked=True
 2026-11-28T12:40:55.292373Z 027209.727 BCM4 BODY STAT DEBUG 0x19FC GetBodyState served seq=0 doors_locked=True hvac=False chg=IDLE soc=42
 2026-11-28T12:40:55.293131Z 027207.814 TCU1 TCU  SYNC INFO  0x7137 body state changed seq=0 door_lock=1 hvac_on=0 hvac_set=22.0 chg=IDLE soc=42
+
+# Run 2 (req=afa9fbcd-2ec6-4a03-a2c3-479f3df79ce2), 13:39:22Z - 13:39:29.9Z: command on the three nodes, gateway SYNC lines
+2026-11-28T13:39:22.729628Z 030712.921 CLD1 API  CMD  INFO  0x3462 dispatching to vehicle req=afa9fbcd-2ec6-4a03-a2c3-479f3df79ce2 command=CLIMATE_START tcu=http://ecu-gateway:8081
+2026-11-28T13:39:22.748588Z 030715.270 TCU1 TCU  CMD  INFO  0x803E remote command received req=afa9fbcd-2ec6-4a03-a2c3-479f3df79ce2 command=CLIMATE_START params={"target_temp_c":35.0}
+2026-11-28T13:39:22.749380Z 030715.270 TCU1 TCU  GRPC INFO  0x8040 SetClimate -> req=afa9fbcd-2ec6-4a03-a2c3-479f3df79ce2 deadline_ms=1500 peer=body-ecu:50051
+2026-11-28T13:39:22.750220Z 030712.942 CLD1 API  CMD  INFO  0x3463 accepted by tcu req=afa9fbcd-2ec6-4a03-a2c3-479f3df79ce2 tcu_result=QUEUED queue_depth=1
+2026-11-28T13:39:22.750317Z 030717.185 BCM4 BODY HVAC INFO  0x1DCF SetClimate received req=afa9fbcd-2ec6-4a03-a2c3-479f3df79ce2 action=CLIMATE_START target_raw=70
+2026-11-28T13:39:22.750630Z 030717.186 BCM4 BODY HVAC WARN  0x1DD0 target out of range, clamped req=afa9fbcd-2ec6-4a03-a2c3-479f3df79ce2 requested_raw=70 clamped_raw=56
+2026-11-28T13:39:22.776091Z 030717.211 BCM4 BODY HVAC INFO  0x1DD1 SetClimate done req=afa9fbcd-2ec6-4a03-a2c3-479f3df79ce2 active=True target_raw=56
+2026-11-28T13:39:22.776982Z 030715.298 TCU1 TCU  GRPC INFO  0x8041 SetClimate <- req=afa9fbcd-2ec6-4a03-a2c3-479f3df79ce2 result=OK detail=hvac on target_raw=56 elapsed_ms=27
+2026-11-28T13:39:22.777352Z 030715.298 TCU1 TCU  CMD  INFO  0x8042 command finished req=afa9fbcd-2ec6-4a03-a2c3-479f3df79ce2 command=CLIMATE_START result=COMPLETED reason=OK elapsed_ms=28
+2026-11-28T13:39:22.779115Z 030712.971 CLD1 API  TLM  INFO  0x3465 command result req=afa9fbcd-2ec6-4a03-a2c3-479f3df79ce2 status=COMPLETED reason=OK elapsed_ms=28
+2026-11-28T13:39:22.779791Z 030715.301 TCU1 TCU  CLD  DEBUG 0x8043 result reported to backend req=afa9fbcd-2ec6-4a03-a2c3-479f3df79ce2 http=204
+2026-11-28T13:39:22.781751Z 030715.303 TCU1 TCU  SYNC INFO  0x8044 body state changed seq=1 door_lock=1 hvac_on=1 hvac_set=28.0 chg=IDLE soc=42
+2026-11-28T13:39:23.340565Z 030715.862 TCU1 TCU  SYNC INFO  0x8046 body state changed seq=2 door_lock=1 hvac_on=1 hvac_set=28.0 chg=IDLE soc=42
+2026-11-28T13:39:28.361732Z 030720.883 TCU1 TCU  SYNC INFO  0x804C body state changed seq=7 door_lock=1 hvac_on=1 hvac_set=28.0 chg=IDLE soc=42
+2026-11-28T13:39:29.855709Z 030722.377 TCU1 TCU  SYNC INFO  0x8050 body state changed seq=0 door_lock=1 hvac_on=0 hvac_set=22.0 chg=IDLE soc=42

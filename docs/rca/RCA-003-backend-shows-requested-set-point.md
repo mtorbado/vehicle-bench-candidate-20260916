@@ -64,6 +64,7 @@ Earlier observations (already recorded in other RCAs):
 | RCA-002, same test (13:00:11Z) | 19.5 | 19.5 | 19.0 | `3dd379fe-5585-416b-881f-fa8c0cc040d7` |
 | RCA-002, `VHAL mirror follows the Body ECU…` (13:00:25Z) | 21.5 | 21.5 | 21.0 | `432fc005-e9ce-4129-8227-af619ed1aa58` |
 | **RCA-003 test** `Backend shows the set point applied by the Body ECU` (13:15:31Z) | 35.0 | 35.0 | 28.0 (raw 56) | `c48c5fbe-762f-4fb7-88aa-1be7c0d63559` |
+| **Timing check, 30 s** (13:33:29Z, `curl` every 2 s) | 35.0 | 35.0 in 16 of 16 reads | 28.0 in 16 of 16 reads | `82c96d5d-a491-42c7-9c67-5ca7724c9bba` |
 | RCA-002, manual `curl` (13:13:43Z) | 22.5 | 22.5 | 22.0 (`HVAC_TEMPERATURE_SET` via `:8081/telematics/state`) | `d06a52f5-96aa-416b-bcc2-c24d008ba5dc` |
 
 ## 3. Evidence
@@ -80,6 +81,21 @@ Earlier observations (already recorded in other RCAs):
   `GET /vehicle/status` is documented as *"Last vehicle state reported by the Telematics ECU"*, with
   `source = telematics_report`. The value shown is not the one reported by the vehicle, so the implementation
   contradicts its own contract.
+
+**Timing check: is the backend only late?** (script [evidence/RCA-003/repro_curl.sh](evidence/RCA-003/repro_curl.sh), output [evidence/RCA-003/repro_curl_output.txt](evidence/RCA-003/repro_curl_output.txt), DLT [evidence/RCA-003/dlt_curl_repro.txt](evidence/RCA-003/dlt_curl_repro.txt)).
+The dedicated test waits 10 s (the convergence time of REQ-CLI-004). To rule out a backend that is just slower, the
+backend and the gateway were read every 2 s for **30 s** after `POST /climate/start {"target_temp_c": 35.0}`:
+
+```
+t= 0s  backend "target_temp_c":35.0  |  gateway "HVAC_TEMPERATURE_SET": 28.0
+t=10s  backend "target_temp_c":35.0  |  gateway "HVAC_TEMPERATURE_SET": 28.0
+t=20s  backend "target_temp_c":35.0  |  gateway "HVAC_TEMPERATURE_SET": 28.0
+t=30s  backend "target_temp_c":35.0  |  gateway "HVAC_TEMPERATURE_SET": 28.0
+```
+
+16 of 16 reads disagree. In the same 30 s the backend applied **6 state reports** of the vehicle
+(`CLD1 API TLM INFO state report applied`), and the gateway had `hvac_set=28.0` in every SYNC line before them.
+So it is not a delay: the backend receives the vehicle state six times and still does not show the applied set point.
 
 ### 3.2 ADB (VHAL)
 
@@ -108,14 +124,17 @@ Not collected yet (section 8). It is the evidence that decides between the two h
 
 1. **The vehicle side is consistent** (fact): Body ECU and gateway VHAL agree (22.0 / 28.0), and the gateway sends a
    state report after the change (`state report sent … http=204`), which the backend applies (`state report applied`).
-2. **The backend shows another value** (fact): the requested one (22.5 / 35.0), in 6 of 6 observations
-   (3 Robot rows of RCA-002, 2 manual reproductions, 1 run of the dedicated test).
-3. **Why** (hypothesis, two candidates that the logs cannot separate because the report payload is not logged):
+2. **The backend shows another value** (fact): the requested one (22.5 / 35.0), in 7 of 7 observations
+   (3 Robot rows of RCA-002, 2 manual reproductions, 1 run of the dedicated test, 1 timing check).
+3. **It is not a timing problem** (fact, timing check): the mismatch lasts the whole 30 s, three times the 10 s of the
+   requirement, across 6 state reports applied by the backend. A slow backend would have converged at the first or
+   second report (5 s period).
+4. **Why** (hypothesis, two candidates that the logs cannot separate because the report payload is not logged):
    - a) the backend fills `climate.target_temp_c` from the last value requested by the user instead of the report; or
    - b) the gateway state report does not carry the applied set point, and the backend keeps the requested one.
    The `state report` HTTP body in the PCAP (`POST /internal/vehicle/state-report`) decides it: if it contains
    `target_temp_c: 22.0`, it is (a), a backend defect.
-4. Consequence (fact): this hides RCA-001 and RCA-002 from the user: the app shows 35.0 / 22.5 and `COMPLETED / OK`.
+5. Consequence (fact): this hides RCA-001 and RCA-002 from the user: the app shows 35.0 / 22.5 and `COMPLETED / OK`.
 
 ## 5. Root cause
 

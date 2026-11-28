@@ -55,7 +55,9 @@ TEMP=-5 sh docs/rca/evidence/RCA-001/repro_curl.sh                 # any other v
 ```
 
 Run on 2026-11-28 12:40:42Z (host): HTTP 200, `request_id` `c5919332-70f6-48da-aa87-c2a66befda25`, command
-`COMPLETED / OK` ([evidence/RCA-001/repro_curl_output.txt](evidence/RCA-001/repro_curl_output.txt)).
+`COMPLETED / OK`. Run again on 13:39:16Z (host): same result, `request_id` `afa9fbcd-2ec6-4a03-a2c3-479f3df79ce2`
+(both runs in [evidence/RCA-001/repro_curl_output.txt](evidence/RCA-001/repro_curl_output.txt), DLT lines of both in
+[evidence/RCA-001/dlt_curl_repro.txt](evidence/RCA-001/dlt_curl_repro.txt)). 2 of 2 manual reproductions.
 
 ## 3. Evidence
 
