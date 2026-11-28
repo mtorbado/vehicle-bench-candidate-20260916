@@ -78,7 +78,13 @@ Each RCA has the Robot evidence, DLT extracts of the three nodes, ADB and PCAP e
 contract excerpt and a `curl` reproduction independent of the suite (`docs/rca/evidence/RCA-00N/`).
 
 ## Time spent
-_To be filled by the candidate._
+All estimates are based on the time from the first to the last prompt written for each task.
+
+| Task | Time |
+|---|---|
+| System setup and installation | 1.4 h |
+| Test suite definition, execution, analysis and documentation | 7.5 h (of which 2 h were Claude working autonomously) |
+| **Total (approximate)** | **8.9 h** |
 
 ## AI usage
 Claude (Opus 5.5, Claude desktop app) was used throughout. As I had no previous Robot Framework or
