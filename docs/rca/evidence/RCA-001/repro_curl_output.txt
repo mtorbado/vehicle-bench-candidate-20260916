@@ -1,0 +1,11 @@
+# Output of: BACKEND=http://localhost:8001 sh docs/rca/evidence/RCA-001/repro_curl.sh   (host, 2026-11-28T12:40:42Z)
+== 1. reset the bench (factory state)
+{"result":"OK","tcu":{"result":"OK"},"server_time":"2026-11-28T12:40:42.148Z"}
+== 2. POST /climate/start with target_temp_c=35.0 (outside [16.0, 28.0])
+{"request_id":"c5919332-70f6-48da-aa87-c2a66befda25","command":"CLIMATE_START","status":"ACCEPTED","submitted_at":"2026-11-28T12:40:48.183Z","message":"command queued on vehicle; poll /vehicle/commands/{request_id}"}
+HTTP 200 in 0.020954s
+== 3. command record 2 s later: GET /vehicle/commands/c5919332-70f6-48da-aa87-c2a66befda25
+{"request_id":"c5919332-70f6-48da-aa87-c2a66befda25","command":"CLIMATE_START","params":{"target_temp_c":35.0},"status":"COMPLETED","reason":"OK","submitted_at":"2026-11-28T12:40:48.183Z","completed_at":"2026-11-28T12:40:48.253Z","elapsed_ms":52,"tcu_ack":{"request_id":"c5919332-70f6-48da-aa87-c2a66befda25","result":"QUEUED","queue_depth":1,"tcu_sw":"TCU_GW2_SW_4.12.0"}}
+== 4. vehicle status after the next state report (climate part)
+"climate":{"active":true,"target_temp_c":35.0,"cabin_temp_c":22.0}== 5. reset the bench again
+{"result":"OK","tcu":{"result":"OK"},"server_time":"2026-11-28T12:40:55.300Z"}

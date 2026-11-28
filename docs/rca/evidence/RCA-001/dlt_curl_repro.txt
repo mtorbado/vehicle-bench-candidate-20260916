@@ -1,0 +1,25 @@
+# DLT lines of the curl reproduction (req=c5919332-70f6-48da-aa87-c2a66befda25), all nodes, time ordered,
+# plus the gateway SYNC lines and Body ECU state snapshots up to the second reset (12:40:55Z).
+# Command: grep -h 'req=c5919332' traces/logs/*.dlt | sort ; grep -h ' SYNC \| STAT ' traces/logs/{tcu,body_ecu}.dlt (12:40:48-12:40:55)
+
+2026-11-28T12:40:48.183358Z 027198.375 CLD1 API  CMD  INFO  0x2DCA dispatching to vehicle req=c5919332-70f6-48da-aa87-c2a66befda25 command=CLIMATE_START tcu=http://ecu-gateway:8081
+2026-11-28T12:40:48.199107Z 027200.720 TCU1 TCU  CMD  INFO  0x7125 remote command received req=c5919332-70f6-48da-aa87-c2a66befda25 command=CLIMATE_START params={"target_temp_c":35.0}
+2026-11-28T12:40:48.199870Z 027200.721 TCU1 TCU  GRPC INFO  0x7127 SetClimate -> req=c5919332-70f6-48da-aa87-c2a66befda25 deadline_ms=1500 peer=body-ecu:50051
+2026-11-28T12:40:48.200756Z 027202.636 BCM4 BODY HVAC INFO  0x19F4 SetClimate received req=c5919332-70f6-48da-aa87-c2a66befda25 action=CLIMATE_START target_raw=70
+2026-11-28T12:40:48.200845Z 027198.392 CLD1 API  CMD  INFO  0x2DCB accepted by tcu req=c5919332-70f6-48da-aa87-c2a66befda25 tcu_result=QUEUED queue_depth=1
+2026-11-28T12:40:48.201006Z 027202.636 BCM4 BODY HVAC WARN  0x19F5 target out of range, clamped req=c5919332-70f6-48da-aa87-c2a66befda25 requested_raw=70 clamped_raw=56
+2026-11-28T12:40:48.250482Z 027202.685 BCM4 BODY HVAC INFO  0x19F6 SetClimate done req=c5919332-70f6-48da-aa87-c2a66befda25 active=True target_raw=56
+2026-11-28T12:40:48.251457Z 027200.773 TCU1 TCU  GRPC INFO  0x7128 SetClimate <- req=c5919332-70f6-48da-aa87-c2a66befda25 result=OK detail=hvac on target_raw=56 elapsed_ms=51
+2026-11-28T12:40:48.251913Z 027200.773 TCU1 TCU  CMD  INFO  0x7129 command finished req=c5919332-70f6-48da-aa87-c2a66befda25 command=CLIMATE_START result=COMPLETED reason=OK elapsed_ms=52
+2026-11-28T12:40:48.253835Z 027198.445 CLD1 API  TLM  INFO  0x2DCD command result req=c5919332-70f6-48da-aa87-c2a66befda25 status=COMPLETED reason=OK elapsed_ms=52
+2026-11-28T12:40:48.254566Z 027200.776 TCU1 TCU  CLD  DEBUG 0x712A result reported to backend req=c5919332-70f6-48da-aa87-c2a66befda25 http=204
+
+2026-11-28T12:40:48.255704Z 027202.691 BCM4 BODY STAT DEBUG 0x19F7 GetBodyState served seq=1 doors_locked=True hvac=True chg=IDLE soc=42
+2026-11-28T12:40:48.256788Z 027200.778 TCU1 TCU  SYNC INFO  0x712B body state changed seq=1 door_lock=1 hvac_on=1 hvac_set=28.0 chg=IDLE soc=42
+2026-11-28T12:40:49.888839Z 027204.324 BCM4 BODY STAT DEBUG 0x19F8 GetBodyState served seq=2 doors_locked=True hvac=True chg=IDLE soc=42
+2026-11-28T12:40:49.893298Z 027202.415 TCU1 TCU  SYNC INFO  0x712E body state changed seq=2 door_lock=1 hvac_on=1 hvac_set=28.0 chg=IDLE soc=42
+2026-11-28T12:40:54.909127Z 027209.344 BCM4 BODY STAT DEBUG 0x19FA GetBodyState served seq=7 doors_locked=True hvac=True chg=IDLE soc=42
+2026-11-28T12:40:54.913421Z 027207.435 TCU1 TCU  SYNC INFO  0x7134 body state changed seq=7 door_lock=1 hvac_on=1 hvac_set=28.0 chg=IDLE soc=42
+2026-11-28T12:40:55.291029Z 027209.726 BCM4 BODY STAT INFO  0x19FB body state reset reason=bench_reset soc=42 doors_locked=True
+2026-11-28T12:40:55.292373Z 027209.727 BCM4 BODY STAT DEBUG 0x19FC GetBodyState served seq=0 doors_locked=True hvac=False chg=IDLE soc=42
+2026-11-28T12:40:55.293131Z 027207.814 TCU1 TCU  SYNC INFO  0x7137 body state changed seq=0 door_lock=1 hvac_on=0 hvac_set=22.0 chg=IDLE soc=42
