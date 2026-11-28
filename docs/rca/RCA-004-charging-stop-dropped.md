@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Requirement(s) violated | REQ-API-003, REQ-ECU-002, REQ-CHG-002 |
+| Requirement(s) violated | REQ-API-003, REQ-ECU-002, REQ-CHG-002, REQ-LOG-001 |
 | Severity | S2 function lost: remote charging cannot be stopped, and the app is never told (the command stays `ACCEPTED`) |
 | Component suspected | gateway (TCU-GW-2): command dispatch table (name of the charging stop command) |
 | Detected by | `02_api/api_contract.robot` › `Command endpoint returns the accepted contract and reaches final status`<br>`03_e2e/charging.robot` › `Charging stop stops charging on all nodes`<br>`04_diagnostics/body_ecu_interaction.robot` › `Gateway forwards every command exactly once`<br>`04_diagnostics/logs_and_traceability.robot` › `Every remote command is traceable across nodes` |
@@ -151,6 +151,13 @@ The golden bench receives the same name `CHARGING_STOP` and forwards it, so the 
    nodes` will check it automatically.
 5. **Always reproducible** (fact): 9 of 9 receptions dropped in the logs on disk (Robot runs and the manual
    reproduction); it does not depend on timing.
+6. **The command is not traceable across the three nodes** (fact, consequence of the drop): REQ-LOG-001 requires every
+   remote command to be traceable by its `request_id` in the backend, gateway **and Body ECU** logs. The complete trace
+   of `c647b698…` ([evidence/RCA-004/dlt_charging_stop_dropped.txt](evidence/RCA-004/dlt_charging_stop_dropped.txt)) has
+   backend (`CLD1`) and gateway (`TCU1`) lines only, no Body ECU (`BCM4`) line, because the command never reaches it.
+   `Every remote command is traceable across nodes` (`04_diagnostics/logs_and_traceability.robot`, in **Detected by**)
+   fails on the `/charging/stop` row in every run. It is the same defect, not a separate logging problem: once the
+   command is forwarded, the Body ECU logs it like the other commands.
 
 Side observation, not part of this defect: in the same run `/vehicle/unlock` ended `FAILED / ECU_TIMEOUT`. It reached a
 terminal state, so it does not break REQ-API-003, but it points to the gRPC deadline of door commands (REQ-LCK-003,

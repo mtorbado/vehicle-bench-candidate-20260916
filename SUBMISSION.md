@@ -79,7 +79,7 @@ Six defects, all reproducible (Reproducibility counted from every run, local and
 | [RCA-001](docs/rca/RCA-001-climate-setpoint-not-validated.md) | REQ-CLI-002 | Climate set point outside [16, 28] °C accepted (HTTP 200) and executed; the Body ECU clamps it silently | backend (legacy body schema without limits) | S3 |
 | [RCA-002](docs/rca/RCA-002-climate-half-degree-lost.md) | REQ-CLI-001 | Half degrees lost: 22.5 °C applied as 22.0 °C | gateway calibration `hvac_temp_quantize: floor_integer` | S3 |
 | [RCA-003](docs/rca/RCA-003-backend-shows-requested-set-point.md) | REQ-CLI-004 | Backend shows the requested set point instead of the one reported by the vehicle | backend | S3 |
-| [RCA-004](docs/rca/RCA-004-charging-stop-dropped.md) | REQ-API-003, REQ-ECU-002, REQ-CHG-002 | Charging stop silently dropped (`CHARGING_STOP` vs `CHARGE_STOP`), never completes, charging goes on | gateway calibration `command_map` | S2 |
+| [RCA-004](docs/rca/RCA-004-charging-stop-dropped.md) | REQ-API-003, REQ-ECU-002, REQ-CHG-002, REQ-LOG-001 | Charging stop silently dropped (`CHARGING_STOP` vs `CHARGE_STOP`), never completes, charging goes on | gateway calibration `command_map` | S2 |
 | [RCA-005](docs/rca/RCA-005-door-command-timeout.md) | REQ-LCK-003, REQ-NET-001, REQ-LOG-002 | About 1 door command in 3 reported FAILED / ECU_TIMEOUT although the doors moved | gateway calibration `door_lock_ack_timeout_ms: 600` | S2 |
 | [RCA-006](docs/rca/RCA-006-climate-stops-on-unlock.md) | REQ-LCK-004 | Unlocking the doors stops the climate pre-conditioning | Body ECU calibration `hvac_reset_on_door_unlock` | S3 |
 
