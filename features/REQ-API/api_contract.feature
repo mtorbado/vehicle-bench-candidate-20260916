@@ -52,7 +52,7 @@ Feature: REST API contract of the backend
 
   @req:REQ-API-005 @api @positive @regression
   Scenario: Vehicle status contains all mandatory fields
-    When the tester reads the vehicle status from the backend
+    When the tester requests the "/vehicle/status"
     Then the status contains the expected "vin"
     And the status contains "climate.active, climate.target_temp_c"
     And the status contains "charging.state, charging.soc_percent, charging.target_soc_percent"
@@ -61,7 +61,7 @@ Feature: REST API contract of the backend
   @req:REQ-API-005 @api @positive @regression
   Scenario: Vehicle status is fresh when the vehicle is connected
     Given the vehicle is connected
-    When the tester reads the vehicle status from the backend
+    When the tester requests the "/vehicle/status"
     Then the status contains "connectivity.ecu_online" = true
     And the status contains "connectivity.report_age_s" below 10 seconds
 
