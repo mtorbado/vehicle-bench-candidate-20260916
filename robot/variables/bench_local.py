@@ -22,6 +22,9 @@ STATE_REPORT_TIMEOUT = "10s"
 POLL_INTERVAL = "500ms"
 
 # --- Test data ------------------------------------------------------------------------------------
+# Vehicle identification number of the bench vehicle (docs/API_REFERENCE.md, /vehicle/status example).
+EXPECTED_VIN = "WVGZZZ5NZTW000042"
+
 # Values sent when a step does not give one ("/climate/start", "/charging/start"):
 # the defaults documented for the API in docs/API_REFERENCE.md.
 DEFAULT_CLIMATE_TEMP_C = 22.0

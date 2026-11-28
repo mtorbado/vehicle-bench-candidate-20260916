@@ -21,3 +21,11 @@ the tester requests the "${path}"
     ELSE
         Set Test Variable    ${STATUS}    ${None}
     END
+
+the backend reports the expected vehicle VIN
+    [Documentation]    The last request (``the tester requests the "/vehicle/status"``) answered HTTP 200 and its
+    ...    ``vin`` is the bench vehicle (``EXPECTED_VIN`` in the variable file).
+    Should Be Equal As Integers    ${LAST_RESPONSE.status_code}    200
+    ...    ${LAST_RESPONSE.request.path_url} -> ${LAST_RESPONSE.status_code} ${LAST_RESPONSE.text}
+    Dictionary Should Contain Key    ${STATUS}    vin    no vin in ${LAST_RESPONSE.request.path_url}
+    Should Be Equal    ${STATUS}[vin]    ${EXPECTED_VIN}    unexpected vehicle
