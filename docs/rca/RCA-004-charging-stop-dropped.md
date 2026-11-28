@@ -5,8 +5,8 @@
 | Requirement(s) violated | REQ-API-003, REQ-ECU-002, REQ-CHG-002 |
 | Severity | S2 function lost: remote charging cannot be stopped, and the app is never told (the command stays `ACCEPTED`) |
 | Component suspected | gateway (TCU-GW-2): command dispatch table (name of the charging stop command) |
-| Detected by | `02_api/api_contract.robot` › `Command endpoint returns the accepted contract and reaches final status`<br>`03_e2e/charging.robot` › `Charging stop stops charging on all nodes`<br>`04_diagnostics/body_ecu_interaction.robot` › `Gateway forwards every command exactly once` |
-| Reproducibility | always: failed in 2 of 2 runs (last run 2026-11-28T14:26:32: FAIL) |
+| Detected by | `02_api/api_contract.robot` › `Command endpoint returns the accepted contract and reaches final status`<br>`03_e2e/charging.robot` › `Charging stop stops charging on all nodes`<br>`04_diagnostics/body_ecu_interaction.robot` › `Gateway forwards every command exactly once`<br>`04_diagnostics/logs_and_traceability.robot` › `Every remote command is traceable across nodes` |
+| Reproducibility | always: failed in 4 of 4 runs (last run 2026-11-28T16:54:14: FAIL) |
 | Build | TCU_GW2_SW_4.12.0, CVB_API_1.8.3, BCM4_SW_2.7.1 |
 
 ## 1. Observed behaviour
@@ -187,9 +187,17 @@ All evidence planned for this RCA is collected: REST (Robot, `curl`), OpenAPI, D
 
 Appended by `update_rca_reproducibility.py` (skill `record-rca`); do not edit by hand.
 
+Note on the run 2026-11-28T16:48:05 of `Every remote command is traceable across nodes` ("6 of 6"): 5 of those rows
+failed because of a test bug (the logcat read timed out after 20 s, `adb shell failed: -15`), fixed in the same branch
+(`Get Logcat Lines`). Only the `/charging/stop` row is this defect; the re-run of 16:54:14 after the fix fails only that
+row ("1 of 6").
+
 <!-- run-history:start -->
 | Run (runner clock) | Where | Test | Result | Failed rows |
 |---|---|---|---|---|
 | 2026-11-28T14:10:09 | toolbox | `02_api/api_contract.robot` › Command endpoint returns the accepted contract and reaches final status | FAIL | 1 of 6 |
 | 2026-11-28T14:26:32 | toolbox | `03_e2e/charging.robot` › Charging stop stops charging on all nodes | FAIL | 5 of 5 |
+| 2026-11-28T16:48:05 | toolbox | `04_diagnostics/body_ecu_interaction.robot` › Gateway forwards every command exactly once | FAIL | 1 of 6 |
+| 2026-11-28T16:48:05 | toolbox | `04_diagnostics/logs_and_traceability.robot` › Every remote command is traceable across nodes | FAIL | 6 of 6 |
+| 2026-11-28T16:54:14 | toolbox | `04_diagnostics/logs_and_traceability.robot` › Every remote command is traceable across nodes | FAIL | 1 of 6 |
 <!-- run-history:end -->

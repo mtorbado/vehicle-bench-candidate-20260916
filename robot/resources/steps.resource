@@ -7,6 +7,7 @@ Documentation     Single entry point imported by every suite in robot/tests: all
 Resource          steps/bench_steps.resource
 Resource          steps/command_steps.resource
 Resource          steps/vehicle_steps.resource
+Resource          steps/diagnostics_steps.resource
 
 
 *** Keywords ***
