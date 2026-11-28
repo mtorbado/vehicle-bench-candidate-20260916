@@ -6,7 +6,7 @@
 | Severity | S3 degraded: the cabin is pre-conditioned 0.5 °C below the requested value, and the command is reported OK |
 | Component suspected | gateway (TCU-GW-2): encoding of the HVAC set point into the Body ECU raw signal |
 | Detected by | `03_e2e/climate.robot` › `Climate start applies the requested set point`<br>`03_e2e/gateway_adb.robot` › `VHAL mirror follows the Body ECU for doors, climate and chargings` |
-| Reproducibility | always: failed in 1 of 1 runs (last run 2026-11-28T12:59:54: FAIL) |
+| Reproducibility | always: failed in 2 of 2 runs (last run 2026-11-28T13:52:45: FAIL) |
 | Build | TCU_GW2_SW_4.12.0, CVB_API_1.8.3, BCM4_SW_2.7.1 |
 
 ## 1. Observed behaviour
@@ -192,4 +192,6 @@ Appended by `update_rca_reproducibility.py` (skill `record-rca`); do not edit by
 |---|---|---|---|---|
 | 2026-11-28T12:59:54 | toolbox | `03_e2e/climate.robot` › Climate start applies the requested set point | FAIL | 2 of 5 |
 | 2026-11-28T12:59:54 | toolbox | `03_e2e/gateway_adb.robot` › VHAL mirror follows the Body ECU for doors, climate and chargings | FAIL | - |
+| 2026-11-28T13:52:45 | toolbox | `03_e2e/climate.robot` › Climate start applies the requested set point | FAIL | 2 of 5 |
+| 2026-11-28T13:52:45 | toolbox | `03_e2e/gateway_adb.robot` › VHAL mirror follows the Body ECU for doors, climate and chargings | FAIL | - |
 <!-- run-history:end -->
