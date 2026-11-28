@@ -30,7 +30,7 @@ its request id appears in the backend, gateway and Body ECU logs
 
 its request id appears in the gateway logcat
     [Documentation]    REQ-LOG-001: the request id appears in the Android log of the gateway, tag ``TelematicsSvc``.
-    ${out}=    Get Logcat    TelematicsSvc:I '*:S'
+    ${out}=    Get Logcat Lines    TelematicsSvc    ${LAST_REQUEST_ID}
     Should Contain    ${out}    ${LAST_REQUEST_ID}    req ${LAST_REQUEST_ID} not in logcat TelematicsSvc
 
 the user runs the nominal flows "${endpoints}"

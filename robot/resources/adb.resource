@@ -70,3 +70,12 @@ Get Logcat
     [Arguments]    ${filterspec}=${EMPTY}
     ${out}=    Adb Shell    logcat -d ${filterspec}
     RETURN    ${out}
+
+Get Logcat Lines
+    [Documentation]    Returns the lines of the Android log buffer (``logcat -d``) with tag ``tag`` that contain ``text``,
+    ...    filtered on the gateway with ``grep -F`` (empty if none). Prefer it to ``Get Logcat`` with a filterspec: on
+    ...    this gateway ``logcat -d <filterspec>`` through ``Adb Shell`` hangs until ``ADB_COMMAND_TIMEOUT`` (20 s),
+    ...    while ``logcat -d | grep`` answers in about 0.1 s (measured in the toolbox).
+    [Arguments]    ${tag}    ${text}
+    ${out}=    Adb Shell    logcat -d | grep -F '${tag}' | grep -F '${text}' || true
+    RETURN    ${out}

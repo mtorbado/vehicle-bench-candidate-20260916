@@ -6,7 +6,7 @@
 | Severity | S2 function lost: about one door command in three is reported to the app as failed while the doors did move, so the app shows the wrong lock state to the user |
 | Component suspected | gateway (TCU-GW-2): gRPC deadline of `SetDoorLock` (600 ms) shorter than the Body ECU door actuation (up to 800 ms on the bench, up to 1 s by requirement) |
 | Detected by | `03_e2e/central_locking.robot` › `Lock and unlock cycles never fail`<br>`04_diagnostics/grpc_deadlines.robot` › `No SetDoorLock stream is cancelled by the gateway` |
-| Reproducibility | always: failed in 1 of 1 runs (last run 2026-11-28T14:26:32: FAIL) |
+| Reproducibility | always: failed in 2 of 2 runs (last run 2026-11-28T16:48:05: FAIL) |
 | Build | TCU_GW2_SW_4.12.0, CVB_API_1.8.3, BCM4_SW_2.7.1 |
 
 ## 1. Observed behaviour
@@ -185,4 +185,5 @@ Appended by `update_rca_reproducibility.py` (skill `record-rca`); do not edit by
 | Run (runner clock) | Where | Test | Result | Failed rows |
 |---|---|---|---|---|
 | 2026-11-28T14:26:32 | toolbox | `03_e2e/central_locking.robot` › Lock and unlock cycles never fail | FAIL | - |
+| 2026-11-28T16:48:05 | toolbox | `04_diagnostics/grpc_deadlines.robot` › No SetDoorLock stream is cancelled by the gateway | FAIL | - |
 <!-- run-history:end -->
