@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Requirement(s) violated | REQ-LCK-003, REQ-NET-001 |
+| Requirement(s) violated | REQ-LCK-003, REQ-NET-001, REQ-LOG-002 |
 | Severity | S2 function lost: about one door command in three is reported to the app as failed while the doors did move, so the app shows the wrong lock state to the user |
 | Component suspected | gateway (TCU-GW-2): gRPC deadline of `SetDoorLock` (600 ms) shorter than the Body ECU door actuation (up to 800 ms on the bench, up to 1 s by requirement) |
-| Detected by | `03_e2e/central_locking.robot` › `Lock and unlock cycles never fail`<br>`04_diagnostics/grpc_deadlines.robot` › `No SetDoorLock stream is cancelled by the gateway` |
-| Reproducibility | always: failed in 2 of 2 runs (last run 2026-11-28T16:48:05: FAIL) |
+| Detected by | `03_e2e/central_locking.robot` › `Lock and unlock cycles never fail`<br>`04_diagnostics/grpc_deadlines.robot` › `No SetDoorLock stream is cancelled by the gateway`<br>`04_diagnostics/logs_and_traceability.robot` › `Nominal flows produce no gateway errors` |
+| Reproducibility | always: failed in 3 of 3 runs (last run 2026-11-28T17:44:29: FAIL) |
 | Build | TCU_GW2_SW_4.12.0, CVB_API_1.8.3, BCM4_SW_2.7.1 |
 
 ## 1. Observed behaviour
@@ -46,6 +46,24 @@ CYCLES=20 sh docs/rca/evidence/RCA-005/repro_curl.sh                       # the
 Run on 2026-11-28 14:31:41Z (host): **3 of 20 `FAILED / ECU_TIMEOUT`** (`elapsed_ms` 605-606)
 ([evidence/RCA-005/repro_curl_output.txt](evidence/RCA-005/repro_curl_output.txt), DLT lines of the 3 failed commands in
 [evidence/RCA-005/dlt_curl_repro.txt](evidence/RCA-005/dlt_curl_repro.txt)).
+
+**Also seen in CI, on REQ-LOG-002** ([evidence/RCA-005/ci_nominal_flows.txt](evidence/RCA-005/ci_nominal_flows.txt)).
+`Nominal flows produce no gateway errors` (`04_diagnostics/logs_and_traceability.robot`) sends six nominal commands, two of
+them door commands, and requires no `ERROR` line in the gateway log. It **passed locally** (2026-11-28 16:52, door
+actuations 481 and 288 ms) and **failed in GitHub Actions** (job logs 124897700242, regression scope, fresh bench) with the
+two `ERROR` lines that this defect writes:
+
+```
+TCU1 TCU  GRPC ERROR SetDoorLock failed req=145ac1fe-… grpc_code=DEADLINE_EXCEEDED elapsed_ms=602 detail=Deadline Exceeded
+TCU1 TCU  CMD  ERROR command finished req=145ac1fe-… command=LOCK result=FAILED reason=ECU_TIMEOUT elapsed_ms=602
+```
+
+The CI run is not in the run history below: only its console log was available, not its `output.xml`.
+
+The next CI run (2026-11-28 17:44:29, artefact `robot-results` with the bench logs) confirms the mechanism: the same test
+**passed**, its door actuations were 292 ms (unlock `492808af…`) and 276 ms (lock `2f61ebd6…`) in `bench/body_ecu.dlt`; of
+the 15 door commands of that run, the only `FAILED` one had an actuation of 787 ms and the `COMPLETED` ones 254-591 ms.
+This run is in the run history (`ci`).
 
 ## 3. Evidence
 
@@ -147,6 +165,16 @@ the request (frame 322: Body ECU answers `grpc-status 4 Deadline Exceeded`).
    forbids ("a command reported FAILED shall not have changed the vehicle state").
 5. **The cancellation is visible on the network** (fact from the sample PCAP, to be detailed): `RST_STREAM` from the
    gateway, absent in the golden reference (REQ-NET-001).
+6. **It also breaks REQ-LOG-002, intermittently** (fact for the CI run, estimate for the rate): each timeout writes two
+   `ERROR` lines (`GRPC … SetDoorLock failed`, `CMD … command finished … FAILED`), so any nominal flow with a door
+   command whose actuation exceeds ~600 ms has `ERROR` entries. `Nominal flows produce no gateway errors` has two door
+   commands, so with 27-32 % of slow actuations (section 4, point 3) it fails in about half of the runs
+   (1 - (1 - p)²  ≈ 47-54 %): it passed locally (481 and 288 ms) and failed in CI (lock over 600 ms, `elapsed_ms=602`).
+   The difference between the two runs is the actuation time chosen by the Body ECU for each command, not the
+   environment: the cut happens at the 600 ms deadline in both. It is the same root cause; the test is kept as it is
+   (not retried): a green run only means that no door actuation exceeded 600 ms in that run. The same applies to
+   `Lock command locks the doors on all nodes` and `Unlock command unlocks the doors on all nodes`, which have one door
+   command each and passed in both runs.
 
 ## 5. Root cause
 
@@ -186,4 +214,7 @@ Appended by `update_rca_reproducibility.py` (skill `record-rca`); do not edit by
 |---|---|---|---|---|
 | 2026-11-28T14:26:32 | toolbox | `03_e2e/central_locking.robot` › Lock and unlock cycles never fail | FAIL | - |
 | 2026-11-28T16:48:05 | toolbox | `04_diagnostics/grpc_deadlines.robot` › No SetDoorLock stream is cancelled by the gateway | FAIL | - |
+| 2026-11-28T16:48:05 | toolbox | `04_diagnostics/logs_and_traceability.robot` › Nominal flows produce no gateway errors | PASS | - |
+| 2026-11-28T17:44:29 | ci | `04_diagnostics/grpc_deadlines.robot` › No SetDoorLock stream is cancelled by the gateway | FAIL | - |
+| 2026-11-28T17:44:29 | ci | `04_diagnostics/logs_and_traceability.robot` › Nominal flows produce no gateway errors | PASS | - |
 <!-- run-history:end -->

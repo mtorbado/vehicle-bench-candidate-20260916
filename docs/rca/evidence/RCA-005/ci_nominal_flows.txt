@@ -1,0 +1,14 @@
+# GitHub Actions run of the workflow vehicle-bench-validation, job logs id 124897700242 (logs_124897700242.zip, step
+# '6_Run the Robot Framework suite'), branch ci_pipeline, scope regression, bench started fresh on the runner.
+# Excerpt: test 'Nominal flows produce no gateway errors' (04_diagnostics/logs_and_traceability.robot, req:REQ-LOG-002).
+
+2026-11-28T17:20:52.5362979Z [ WARN ] commands without terminal state: ['/charging/stop req=f848ef73-585f-4de9-890b-44259868c5d2']
+2026-11-28T17:20:52.5392199Z Nominal flows produce no gateway errors                               | FAIL |
+2026-11-28T17:20:52.5393509Z 2 ERROR lines in the gateway log:
+2026-11-28T17:20:52.5395325Z 2026-11-28T17:20:45.405548Z 000202.665 TCU1 TCU  GRPC ERROR 0x0310 SetDoorLock failed req=145ac1fe-98c7-419b-a985-58173f7618be grpc_code=DEADLINE_EXCEEDED elapsed_ms=602 detail=Deadline Exceeded
+2026-11-28T17:20:52.5397794Z 2026-11-28T17:20:45.405780Z 000202.665 TCU1 TCU  CMD  ERROR 0x0311 command finished req=145ac1fe-98c7-419b-a985-58173f7618be command=LOCK result=FAILED reason=ECU_TIMEOUT elapsed_ms=602
+
+# Local run of the same test (2026-11-28 16:52:10, toolbox, results/diagnostics/output.xml): PASS.
+# Door commands of that run and actuation time announced by the Body ECU (traces/logs/body_ecu.dlt, 'SetDoorLock received'):
+#   UNLOCK b5a4a7a2-b18d-4795-ad36-82f1d8686d25  actuation_ms=481  -> COMPLETED
+#   LOCK   9cfae5b6-23c1-4ffd-b88b-30902fbc8689  actuation_ms=288  -> COMPLETED
