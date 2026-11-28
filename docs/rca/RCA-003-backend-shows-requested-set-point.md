@@ -1,0 +1,143 @@
+# RCA-003: The backend shows the requested climate set point, not the one the vehicle applied
+
+| Field | Value |
+|---|---|
+| Requirement(s) violated | REQ-CLI-004 |
+| Severity | S3 degraded: the app shows a set point the vehicle does not have, which hides RCA-001 and RCA-002 from the user |
+| Component suspected | backend (CVB_API_1.8.3): source of `climate.target_temp_c` in `GET /vehicle/status` |
+| Detected by | `03_e2e/climate.robot` › `Backend shows the set point applied by the Body ECU` |
+| Reproducibility | not run yet |
+| Build | TCU_GW2_SW_4.12.0, CVB_API_1.8.3, BCM4_SW_2.7.1 |
+
+## 0. How it was found
+
+This defect was **not detected by a test of its own at first**. It came up as a side observation while analysing other
+defects, and it led to a new Gherkin scenario and Robot test:
+
+1. **RCA-001** (manual `curl` reproduction, 35.0 °C): `/vehicle/status` showed `target_temp_c: 35.0` while the Body ECU
+   had clamped the set point to 28.0 °C. Noted there as a candidate for its own RCA.
+2. **RCA-002** (e2e climate tests, 22.5 / 19.5 / 21.5 °C): the failure messages of the three-node check showed the same
+   pattern for valid values: backend 22.5, gateway VHAL and Body ECU 22.0. The backend part was separated from RCA-002
+   because it is a different component (backend, not gateway) and a different requirement (REQ-CLI-004).
+3. Neither test isolated it: in RCA-002 the backend mismatch only appears together with the half-degree defect, and the
+   test fails for both. To measure it on its own, a new scenario was written in
+   `features/REQ-CLI/climate.feature` and translated to `robot/tests/03_e2e/climate.robot`:
+
+   ```gherkin
+   @req:REQ-CLI-004 @e2e @positive @regression
+   Scenario: Backend shows the set point applied by the Body ECU
+     When the user requests climate start at "35.0" °C
+     Then the backend shows the same set point as the Body ECU within 10s
+   ```
+
+   35.0 °C is used because the Body ECU always applies a different value (28.0 °C, its upper limit), so the scenario does
+   not depend on the half-degree defect of RCA-002. The `Then` step does not assume which value the vehicle applied: it
+   only checks that the backend shows the same one as the Body ECU. When RCA-001 is fixed and 35.0 °C is rejected with
+   422, nothing changes on the vehicle and the step still checks a meaningful thing (both keep the previous value).
+
+## 1. Observed behaviour
+
+REQ-CLI-004: the set point shown by the backend shall equal the Body ECU value at all times once the state has
+converged (10 s). The backend keeps showing the **requested** value although the vehicle reports a different one.
+
+## 2. Reproduction steps
+
+New test (not run yet):
+
+```bash
+docker compose run --rm toolbox robot --variablefile robot/variables/bench_ci.py --outputdir results --test "Backend shows the set point applied by the Body ECU" robot/tests/03_e2e/climate.robot
+```
+
+Earlier observations (already recorded in other RCAs):
+
+| Source | Requested | Backend `climate.target_temp_c` | Gateway / Body ECU | request_id |
+|---|---|---|---|---|
+| RCA-001, manual `curl` (12:40:48Z) | 35.0 | 35.0 | 28.0 (`hvac_set=28.0`, `target_raw=56`) | `c5919332-70f6-48da-aa87-c2a66befda25` |
+| RCA-002, `Climate start applies the requested set point` (12:59:58Z) | 22.5 | 22.5 | 22.0 | `9c739688-fd6d-4475-8d1a-944eeb882fa9` |
+| RCA-002, same test (13:00:11Z) | 19.5 | 19.5 | 19.0 | `3dd379fe-5585-416b-881f-fa8c0cc040d7` |
+| RCA-002, `VHAL mirror follows the Body ECU…` (13:00:25Z) | 21.5 | 21.5 | 21.0 | `432fc005-e9ce-4129-8227-af619ed1aa58` |
+
+## 3. Evidence
+
+### 3.1 REST API
+
+- RCA-001 manual reproduction ([evidence/RCA-001/repro_curl_output.txt](evidence/RCA-001/repro_curl_output.txt)):
+  `"climate":{"active":true,"target_temp_c":35.0,"cabin_temp_c":22.0}` after the next state report.
+- RCA-002 failure messages ([evidence/RCA-002/robot_failures.txt](evidence/RCA-002/robot_failures.txt)):
+  `backend climate.target_temp_c=22.5 (…), VHAL HVAC_TEMPERATURE_SET=22.0 (…), Body ECU target_temp_c=22.0 (…)`.
+- **Published contract** ([evidence/RCA-003/openapi_status_contract.txt](evidence/RCA-003/openapi_status_contract.txt)):
+  `GET /vehicle/status` is documented as *"Last vehicle state reported by the Telematics ECU"*, with
+  `source = telematics_report`. The value shown is not the one reported by the vehicle, so the implementation
+  contradicts its own contract.
+
+### 3.2 ADB (VHAL)
+
+Gateway VHAL mirror read over ADB in the RCA-002 run: `HVAC_TEMPERATURE_SET=22.0` / `19.0` / `21.0` (failure messages
+above), i.e. the vehicle side agrees with the Body ECU.
+
+### 3.3 DLT logs
+
+After 22.5 °C ([evidence/RCA-002/dlt_half_degree_set_points.txt](evidence/RCA-002/dlt_half_degree_set_points.txt)),
+the gateway reports its state and the backend applies the report, but keeps showing 22.5:
+
+```
+12:59:58.682725Z TCU1 TCU  SYNC INFO  body state changed seq=1 door_lock=1 hvac_on=1 hvac_set=22.0 chg=IDLE soc=42
+12:59:58.685604Z CLD1 API  TLM  INFO  state report applied seq=1 doors_locked=True hvac=True chg=IDLE soc=42
+12:59:58.686307Z TCU1 TCU  CLD  DEBUG state report sent seq=1 http=204
+```
+
+After 35.0 °C ([evidence/RCA-001/dlt_curl_repro.txt](evidence/RCA-001/dlt_curl_repro.txt)): `hvac_set=28.0` in every
+SYNC line up to the reset, backend status `target_temp_c: 35.0`.
+
+### 3.4 Network trace
+
+Not collected yet (section 8). It is the evidence that decides between the two hypotheses of section 4.
+
+## 4. Analysis
+
+1. **The vehicle side is consistent** (fact): Body ECU and gateway VHAL agree (22.0 / 28.0), and the gateway sends a
+   state report after the change (`state report sent … http=204`), which the backend applies (`state report applied`).
+2. **The backend shows another value** (fact): the requested one (22.5 / 35.0), in 4 of 4 observations.
+3. **Why** (hypothesis, two candidates that the logs cannot separate because the report payload is not logged):
+   - a) the backend fills `climate.target_temp_c` from the last value requested by the user instead of the report; or
+   - b) the gateway state report does not carry the applied set point, and the backend keeps the requested one.
+   The `state report` HTTP body in the PCAP (`POST /internal/vehicle/state-report`) decides it: if it contains
+   `target_temp_c: 22.0`, it is (a), a backend defect.
+4. Consequence (fact): this hides RCA-001 and RCA-002 from the user: the app shows 35.0 / 22.5 and `COMPLETED / OK`.
+
+## 5. Root cause
+
+Hypothesis (a), to be confirmed with the PCAP: the backend builds `climate.target_temp_c` of `GET /vehicle/status`
+from the set point requested through `POST /climate/start` instead of from the last state report of the vehicle,
+contradicting the published contract ("last vehicle state reported by the Telematics ECU").
+
+## 6. Impact
+
+- The app always shows the requested set point, so any difference between request and vehicle is invisible: clamping
+  (RCA-001), lost half degrees (RCA-002) or any future failure of the HVAC.
+- REQ-CLI-004 can never be checked through the API alone; it needs the Body ECU (gRPC) as oracle.
+
+## 7. Recommendation
+
+- Backend: `climate.target_temp_c` in `/vehicle/status` must come from the last vehicle state report. If the app also
+  needs the requested value, expose it as a separate field (e.g. `requested_target_temp_c`).
+- Regression test: `Backend shows the set point applied by the Body ECU` (`robot/tests/03_e2e/climate.robot`,
+  tags `req:REQ-CLI-004 regression`).
+- Verification after the fix: that test green; the RCA-002 rows then fail only on the VHAL/Body ECU part.
+
+## 8. Evidence still to collect
+
+1. **First run of the new test** (section 2).
+2. **PCAP** (`traces/pcap/live/tcu_*.pcap` around 12:59:58Z): body of `POST /internal/vehicle/state-report` right
+   after the 22.5 °C command, to decide between hypotheses (a) and (b).
+3. **Manual reproduction with `curl`**: `evidence/RCA-002/repro_curl.sh` prints the gateway mirror and the backend status
+   side by side, so its output also serves this RCA.
+
+## 9. Run history
+
+Appended by `update_rca_reproducibility.py` (skill `record-rca`); do not edit by hand.
+
+<!-- run-history:start -->
+| Run (runner clock) | Where | Test | Result | Failed rows |
+|---|---|---|---|---|
+<!-- run-history:end -->

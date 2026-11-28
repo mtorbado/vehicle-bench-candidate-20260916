@@ -164,7 +164,7 @@ Causal chain, each link with the evidence that proves it:
    state report `/vehicle/status` says `target_temp_c: 35.0`, while the Body ECU applied raw 56 and the gateway
    mirror reports `hvac_set=28.0` (3.1, 3.3). This is a different symptom of the same input, and it breaks
    REQ-CLI-004 (backend set point equals the Body ECU value once converged). No test detects it yet; the e2e climate
-   tests compare backend and Body ECU only for in-range values. Now also seen by the e2e climate tests for in-range values (backend 22.5, Body ECU 22.0): see RCA-002, section 4.
+   tests compare backend and Body ECU only for in-range values. Now also seen by the e2e climate tests for in-range values (backend 22.5, Body ECU 22.0). Recorded as [RCA-003](RCA-003-backend-shows-requested-set-point.md), with its own test (`Backend shows the set point applied by the Body ECU`, 35.0 °C).
 
 Side observation, not part of the defect (artefact of the test cadence): after each failing row the next row resets the
 bench immediately (about 50 ms later). The reset reaches the Body ECU before the previous `SetClimate` is done

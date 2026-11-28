@@ -47,6 +47,20 @@ charging is reported "${state}" by the backend, the gateway and the Body ECU wit
     ...    (Body ECU). The three use the same names: IDLE, CHARGING, COMPLETE, FAULT.
     All Nodes Should Report Within    ${seconds}    ${CHARGING}    ${state}    ${state}    ${state}
 
+the backend shows the same set point as the Body ECU within ${seconds:\d+}s
+    [Documentation]    REQ-CLI-004: within ``seconds`` there is one attempt in which ``climate.target_temp_c`` of
+    ...    ``/vehicle/status`` equals the Body ECU set point (raw signal converted to degC). It does not assume
+    ...    which value the vehicle applied: it only checks that the backend shows the vehicle's value.
+    Wait Until Keyword Succeeds    ${seconds}s    ${POLL_INTERVAL}    Backend Set Point Should Equal Body Ecu
+
+Backend Set Point Should Equal Body Ecu
+    [Documentation]    Helper, not a Gherkin step: one attempt of the step above.
+    ${status}=    Get Vehicle Status
+    ${ecu}=    Get Body State
+    ${same}=    Values Match    ${status}[climate][target_temp_c]    ${ecu}[target_temp_c]
+    Should Be True    ${same}
+    ...    backend climate.target_temp_c=${status}[climate][target_temp_c], Body ECU target_temp_c=${ecu}[target_temp_c] (raw ${ecu}[target_temp_raw])
+
 climate pre-conditioning is running at "${temperature}" °C
     [Documentation]    Precondition: starts climate at ``temperature`` through the API, the command completes and the
     ...    Body ECU confirms ``climate_active`` within 10 s (REQ-CLI-001). Stores the Body ECU state at that

@@ -29,6 +29,14 @@ Climate stop stops pre-conditioning on all nodes
     Then the command completes
     And climate is reported inactive by the backend, the gateway and the Body ECU within 10s
 
+Backend shows the set point applied by the Body ECU
+    [Documentation]    The set point shown by the backend must be the one the vehicle applied, also when the vehicle
+    ...    does not apply the requested one. 35.0 °C is used because the Body ECU limits the set point
+    ...    to 28.0 °C (found while analysing RCA-002, recorded as RCA-003).
+    [Tags]    req:REQ-CLI-004    e2e    positive    regression
+    When the user requests climate start at "35.0" °C
+    Then the backend shows the same set point as the Body ECU within 10s
+
 
 *** Keywords ***
 Climate start applies the requested set point (outline)

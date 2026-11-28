@@ -42,6 +42,20 @@ Run of 2026-11-28 12:59:54Z (toolbox):
 | 19.5 | `3dd379fe-5585-416b-881f-fa8c0cc040d7` | 19.5 | **19.0** | **19.0** | FAIL |
 | 21.5 (VHAL test) | `432fc005-e9ce-4129-8227-af619ed1aa58` | 21.5 | **21.0** | **21.0** | FAIL |
 
+**Manual reproduction without Robot** (only `curl`, for the supplier):
+[evidence/RCA-002/repro_curl.sh](evidence/RCA-002/repro_curl.sh). It resets the bench, sends
+`POST /climate/start {"target_temp_c": 22.5}`, then reads what the vehicle applied (gateway VHAL mirror through its
+telematics receiver, `GET :8081/telematics/state`) and what the backend shows, and resets again:
+
+```bash
+sh docs/rca/evidence/RCA-002/repro_curl.sh                                 # bench default ports
+BACKEND=http://localhost:8001 sh docs/rca/evidence/RCA-002/repro_curl.sh   # this machine (.env BACKEND_PORT=8001)
+TEMP=19.5 sh docs/rca/evidence/RCA-002/repro_curl.sh                       # any x.5 value
+```
+
+Expected if the defect is present: `HVAC_TEMPERATURE_SET: 22.0` on the gateway and `target_temp_c: 22.5` on the
+backend. Not run yet: its output will be saved as `evidence/RCA-002/repro_curl_output.txt`.
+
 ## 3. Evidence
 
 ### 3.1 REST API
@@ -56,6 +70,11 @@ nodes disagree: backend climate.target_temp_c=22.5 (expected 22.5), VHAL HVAC_TE
 nodes disagree: backend climate.target_temp_c=19.5 (expected 19.5), VHAL HVAC_TEMPERATURE_SET=19.0 (expected 19.5), Body ECU target_temp_c=19.0 (expected 19.5)
 nodes disagree: backend climate.target_temp_c=21.5 (expected 21.5), VHAL HVAC_TEMPERATURE_SET=21.0 (expected 21.5), Body ECU target_temp_c=21.0 (expected 21.5)
 ```
+
+**Published contract** (`GET /openapi.json`, 2026-11-28 12:40:11Z,
+[evidence/RCA-002/openapi_half_degree.txt](evidence/RCA-002/openapi_half_degree.txt)): the endpoint description of
+`/climate/start` promises *"16.0 - 28.0 degC, **0.5 degC steps**"*, and the `.proto` delivered with the bench defines
+the raw signal with 0.5 °C per LSB (`45 -> 22.5 degC`). The behaviour observed (1 °C steps) contradicts both.
 
 ### 3.2 ADB (VHAL, journal, logcat)
 
@@ -122,7 +141,8 @@ Hypothesis to confirm with the calibration: the quantization mode comes from the
 (`hvac_temp_quantize`) rather than being fixed in the software.
 
 Contributing, separate defect (backend, REQ-CLI-004): `/vehicle/status` reports the requested set point instead of the
-one reported by the vehicle, which hides the difference from the user.
+one reported by the vehicle, which hides the difference from the user. Recorded as
+[RCA-003](RCA-003-backend-shows-requested-set-point.md), with its own test.
 
 ## 6. Impact
 
@@ -148,7 +168,7 @@ one reported by the vehicle, which hides the difference from the user.
 3. **PCAP** (`traces/pcap/live/tcu_*.pcap` around 12:59:58Z): `SetClimate` with `target_temp_raw=44` for 22.5 °C, and
    the state report the gateway sends to the backend (does it carry `target_temp_c=22.0`? It decides point 5 of
    section 4).
-4. **Manual reproduction with `curl`** (22.5 °C), independent of Robot, like RCA-001.
+4. **Output of the manual reproduction** (`evidence/RCA-002/repro_curl.sh`, section 2): written, not run yet.
 
 ## 9. Run history
 

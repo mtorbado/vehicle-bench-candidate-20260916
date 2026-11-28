@@ -1,0 +1,13 @@
+# GET http://localhost:8001/openapi.json (backend CVB_API_1.8.3), taken 2026-11-28T12:40:11Z
+# Command: curl -s http://localhost:8001/openapi.json
+# Excerpt: what the published contract promises about the resolution of the set point.
+
+paths./climate/start.post.description:
+  Start HVAC pre-conditioning at `target_temp_c` (16.0 - 28.0 degC, 0.5 degC steps).
+
+components.schemas.Climate (climate part of GET /vehicle/status):
+  {"anyOf": [{"type": "number"}, {"type": "null"}], "title": "Target Temp C"}
+
+Contract: set point in 0.5 degC steps. Observed (RCA-002): 22.5 / 19.5 / 21.5 applied as 22.0 / 19.0 / 21.0.
+The .proto delivered with the bench (env/proto/vehicle_ecu.proto) states the same resolution for the raw signal:
+  "Target cabin temperature encoded as raw signal: 0.5 degC per LSB, offset 0. 44 -> 22.0 degC, 45 -> 22.5 degC."
