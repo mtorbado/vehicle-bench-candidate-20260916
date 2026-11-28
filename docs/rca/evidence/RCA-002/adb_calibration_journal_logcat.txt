@@ -1,0 +1,46 @@
+# ADB, read only, from the toolbox (adb -s ecu-gateway:5555 shell ...), gateway clock Sat Nov 28 16:41:10 UTC 2026
+# Gateway build: TCU_GW2_SW_4.12.0 / OEM/aaos_tcu_gw2/tcu_gw2:14/UQ1A.240205.004/eng.bench:userdebug/dev-keys
+# Commands: cat /vendor/etc/calibration/tcu_cal.json ; grep <id> /data/misc/telematics/command_journal.jsonl ;
+#           logcat -d | grep <id>
+
+# RCA-002: HVAC encoding calibration and the half-degree requests (journal params x.5, logcat VehicleHal raw = integer degree x 2).
+
+## Calibration /vendor/etc/calibration/tcu_cal.json (calibration_id TCU_GW2_CAL_P4.12.0), relevant keys
+  "hvac_temp_scale": 2
+  "hvac_temp_quantize": "floor_integer"
+
+## req=9c739688
+journal:
+  {"request_id": "9c739688-fd6d-4475-8d1a-944eeb882fa9", "command": "CLIMATE_START", "params": {"target_temp_c": 22.5}, "received_at": 1795870798.6209466, "state": "QUEUED"}
+  {"request_id": "9c739688-fd6d-4475-8d1a-944eeb882fa9", "command": "CLIMATE_START", "params": {"target_temp_c": 22.5}, "received_at": 1795870798.6209466, "state": "COMPLETED", "reason": "OK", "elapsed_ms": 56}
+logcat:
+  11-28 12:59:58.620     1     1 I TelematicsSvc: onRemoteCommand id=9c739688-fd6d-4475-8d1a-944eeb882fa9 type=CLIMATE_START
+  11-28 12:59:58.677     1     1 I VehicleHal: HVAC_TEMPERATURE_SET raw=44 (22.0C) HVAC_POWER_ON=1 (req=9c739688-fd6d-4475-8d1a-944eeb882fa9)
+  11-28 12:59:58.678     1     1 I TelematicsSvc: command id=9c739688-fd6d-4475-8d1a-944eeb882fa9 type=CLIMATE_START result=COMPLETED reason=OK elapsed=56ms
+
+## req=3dd379fe
+journal:
+  {"request_id": "3dd379fe-5585-416b-881f-fa8c0cc040d7", "command": "CLIMATE_START", "params": {"target_temp_c": 19.5}, "received_at": 1795870811.832363, "state": "QUEUED"}
+  {"request_id": "3dd379fe-5585-416b-881f-fa8c0cc040d7", "command": "CLIMATE_START", "params": {"target_temp_c": 19.5}, "received_at": 1795870811.832363, "state": "COMPLETED", "reason": "OK", "elapsed_ms": 58}
+logcat:
+  11-28 13:00:11.832     1     1 I TelematicsSvc: onRemoteCommand id=3dd379fe-5585-416b-881f-fa8c0cc040d7 type=CLIMATE_START
+  11-28 13:00:11.891     1     1 I VehicleHal: HVAC_TEMPERATURE_SET raw=38 (19.0C) HVAC_POWER_ON=1 (req=3dd379fe-5585-416b-881f-fa8c0cc040d7)
+  11-28 13:00:11.891     1     1 I TelematicsSvc: command id=3dd379fe-5585-416b-881f-fa8c0cc040d7 type=CLIMATE_START result=COMPLETED reason=OK elapsed=58ms
+
+## req=432fc005
+journal:
+  {"request_id": "432fc005-e9ce-4129-8227-af619ed1aa58", "command": "CLIMATE_START", "params": {"target_temp_c": 21.5}, "received_at": 1795870825.6489801, "state": "QUEUED"}
+  {"request_id": "432fc005-e9ce-4129-8227-af619ed1aa58", "command": "CLIMATE_START", "params": {"target_temp_c": 21.5}, "received_at": 1795870825.6489801, "state": "COMPLETED", "reason": "OK", "elapsed_ms": 30}
+logcat:
+  11-28 13:00:25.648     1     1 I TelematicsSvc: onRemoteCommand id=432fc005-e9ce-4129-8227-af619ed1aa58 type=CLIMATE_START
+  11-28 13:00:25.680     1     1 I VehicleHal: HVAC_TEMPERATURE_SET raw=42 (21.0C) HVAC_POWER_ON=1 (req=432fc005-e9ce-4129-8227-af619ed1aa58)
+  11-28 13:00:25.680     1     1 I TelematicsSvc: command id=432fc005-e9ce-4129-8227-af619ed1aa58 type=CLIMATE_START result=COMPLETED reason=OK elapsed=30ms
+
+## req=d06a52f5
+journal:
+  {"request_id": "d06a52f5-96aa-416b-bcc2-c24d008ba5dc", "command": "CLIMATE_START", "params": {"target_temp_c": 22.5}, "received_at": 1795871623.348252, "state": "QUEUED"}
+  {"request_id": "d06a52f5-96aa-416b-bcc2-c24d008ba5dc", "command": "CLIMATE_START", "params": {"target_temp_c": 22.5}, "received_at": 1795871623.348252, "state": "COMPLETED", "reason": "OK", "elapsed_ms": 60}
+logcat:
+  11-28 13:13:43.348     1     1 I TelematicsSvc: onRemoteCommand id=d06a52f5-96aa-416b-bcc2-c24d008ba5dc type=CLIMATE_START
+  11-28 13:13:43.409     1     1 I VehicleHal: HVAC_TEMPERATURE_SET raw=44 (22.0C) HVAC_POWER_ON=1 (req=d06a52f5-96aa-416b-bcc2-c24d008ba5dc)
+  11-28 13:13:43.409     1     1 I TelematicsSvc: command id=d06a52f5-96aa-416b-bcc2-c24d008ba5dc type=CLIMATE_START result=COMPLETED reason=OK elapsed=60ms

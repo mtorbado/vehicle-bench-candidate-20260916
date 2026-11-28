@@ -118,7 +118,16 @@ SYNC line up to the reset, backend status `target_temp_c: 35.0`.
 
 ### 3.4 Network trace
 
-Not collected yet (section 8). It is the evidence that decides between the two hypotheses of section 4.
+Bench captures of scenario S02 (climate start 22.5 °C)
+([evidence/RCA-003/pcap_s02_state_report.txt](evidence/RCA-003/pcap_s02_state_report.txt)), decoded HTTP bodies:
+
+| Capture | `POST /internal/vehicle/state-report` (gateway → backend) | `GET /vehicle/status` (backend answer) |
+|---|---|---|
+| `traces/samples/…` (this build) | frames 70, 112: `target_temp_c: 22.0` | frame 191: `target_temp_c: 22.5` |
+| `traces/reference/…` (golden) | frames 65, 128: `target_temp_c: 22.5` | frame 189: `target_temp_c: 22.5` |
+
+In this build the report carries the applied value and the backend still answers the requested one. It decides
+point 4 of section 4.
 
 ## 4. Analysis
 
@@ -129,16 +138,22 @@ Not collected yet (section 8). It is the evidence that decides between the two h
 3. **It is not a timing problem** (fact, timing check): the mismatch lasts the whole 30 s, three times the 10 s of the
    requirement, across 6 state reports applied by the backend. A slow backend would have converged at the first or
    second report (5 s period).
-4. **Why** (hypothesis, two candidates that the logs cannot separate because the report payload is not logged):
+4. **Why** (decided by the PCAP, 3.4; the logs could not separate the two candidates because the report payload is
+   not logged):
    - a) the backend fills `climate.target_temp_c` from the last value requested by the user instead of the report; or
    - b) the gateway state report does not carry the applied set point, and the backend keeps the requested one.
    The `state report` HTTP body in the PCAP (`POST /internal/vehicle/state-report`) decides it: if it contains
-   `target_temp_c: 22.0`, it is (a), a backend defect.
+   `target_temp_c: 22.0`, it is (a), a backend defect. **It does (frames 70 and 112): (a).**
 5. Consequence (fact): this hides RCA-001 and RCA-002 from the user: the app shows 35.0 / 22.5 and `COMPLETED / OK`.
+
+**Decided by PCAP** ([evidence/RCA-003/pcap_s02_state_report.txt](evidence/RCA-003/pcap_s02_state_report.txt)): in
+`traces/samples/S02_climate_preconditioning.pcap` (22.5 °C requested) the gateway state report (frames 70, 112) carries
+`target_temp_c: 22.0`, and the backend answers `GET /vehicle/status` (frame 191) with `22.5`. The backend receives the
+vehicle value and does not show it: **hypothesis (a) confirmed, backend defect**.
 
 ## 5. Root cause
 
-Hypothesis (a), to be confirmed with the PCAP: the backend builds `climate.target_temp_c` of `GET /vehicle/status`
+Confirmed by PCAP (section 4): the backend builds `climate.target_temp_c` of `GET /vehicle/status`
 from the set point requested through `POST /climate/start` instead of from the last state report of the vehicle,
 contradicting the published contract ("last vehicle state reported by the Telematics ECU").
 
@@ -158,8 +173,8 @@ contradicting the published contract ("last vehicle state reported by the Telema
 
 ## 8. Evidence still to collect
 
-1. **PCAP** (`traces/pcap/live/tcu_*.pcap` around 12:59:58Z): body of `POST /internal/vehicle/state-report` right
-   after the 22.5 °C command, to decide between hypotheses (a) and (b).
+All evidence planned for this RCA is collected: REST (Robot, `curl`, 30 s timing check), OpenAPI, DLT, VHAL over ADB and
+PCAP S02 ([pcap_s02_state_report.txt](evidence/RCA-003/pcap_s02_state_report.txt)).
 
 ## 9. Run history
 

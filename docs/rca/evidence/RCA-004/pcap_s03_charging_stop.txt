@@ -1,0 +1,7 @@
+# tshark (toolbox, --no-deps, reads only files): -d tcp.port==50051,http2. Captures: traces/samples (this build) and traces/reference (golden), scenario runner, gateway namespace.
+# RCA-004: S03 charging. POST /telematics/command bodies (decoded) and SetCharging gRPC requests.
+samples   frame 19  CHARGING_START {target 60} -> SetCharging frame 25
+samples   frame 206 CHARGING_STOP  {}        -> NO SetCharging after it
+reference frame 13  CHARGING_START {target 60} -> SetCharging frame 19
+reference frame 179 CHARGING_STOP  {}        -> SetCharging frame 185 (0.8 ms later)
+The golden bench receives the same name CHARGING_STOP and forwards it; this build drops it.

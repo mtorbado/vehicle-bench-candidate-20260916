@@ -1,0 +1,43 @@
+# ADB, read only, from the toolbox (adb -s ecu-gateway:5555 shell ...), gateway clock Sat Nov 28 16:41:10 UTC 2026
+# Gateway build: TCU_GW2_SW_4.12.0 / OEM/aaos_tcu_gw2/tcu_gw2:14/UQ1A.240205.004/eng.bench:userdebug/dev-keys
+# Commands: cat /vendor/etc/calibration/tcu_cal.json ; grep <id> /data/misc/telematics/command_journal.jsonl ;
+#           logcat -d | grep <id>
+
+# RCA-005: gRPC deadlines of the gateway calibration and FAILED door commands (journal FAILED/ECU_TIMEOUT ~603-606 ms).
+
+## Calibration /vendor/etc/calibration/tcu_cal.json (calibration_id TCU_GW2_CAL_P4.12.0), relevant keys
+  "door_lock_ack_timeout_ms": 600
+  "hvac_ack_timeout_ms": 1500
+  "charging_ack_timeout_ms": 1500
+
+## req=d954b383
+journal:
+  {"request_id": "d954b383-a7cb-4dad-aa9e-828d0fed6f13", "command": "UNLOCK", "params": {}, "received_at": 1795875996.8186414, "state": "QUEUED"}
+  {"request_id": "d954b383-a7cb-4dad-aa9e-828d0fed6f13", "command": "UNLOCK", "params": {}, "received_at": 1795875996.8186414, "state": "FAILED", "reason": "ECU_TIMEOUT", "elapsed_ms": 603}
+logcat:
+  11-28 14:26:36.818     1     1 I TelematicsSvc: onRemoteCommand id=d954b383-a7cb-4dad-aa9e-828d0fed6f13 type=UNLOCK
+  11-28 14:26:37.422     1     1 E TelematicsSvc: command id=d954b383-a7cb-4dad-aa9e-828d0fed6f13 type=UNLOCK result=FAILED reason=ECU_TIMEOUT elapsed=603ms
+
+## req=938cea2a
+journal:
+  {"request_id": "938cea2a-bbb7-4c6e-879e-200ace949307", "command": "LOCK", "params": {}, "received_at": 1795876315.2686732, "state": "QUEUED"}
+  {"request_id": "938cea2a-bbb7-4c6e-879e-200ace949307", "command": "LOCK", "params": {}, "received_at": 1795876315.2686732, "state": "FAILED", "reason": "ECU_TIMEOUT", "elapsed_ms": 606}
+logcat:
+  11-28 14:31:55.268     1     1 I TelematicsSvc: onRemoteCommand id=938cea2a-bbb7-4c6e-879e-200ace949307 type=LOCK
+  11-28 14:31:55.877     1     1 E TelematicsSvc: command id=938cea2a-bbb7-4c6e-879e-200ace949307 type=LOCK result=FAILED reason=ECU_TIMEOUT elapsed=606ms
+
+## req=57e382d4
+journal:
+  {"request_id": "57e382d4-bdb6-421f-ba2b-762ea11e0ef7", "command": "UNLOCK", "params": {}, "received_at": 1795876320.0125458, "state": "QUEUED"}
+  {"request_id": "57e382d4-bdb6-421f-ba2b-762ea11e0ef7", "command": "UNLOCK", "params": {}, "received_at": 1795876320.0125458, "state": "FAILED", "reason": "ECU_TIMEOUT", "elapsed_ms": 605}
+logcat:
+  11-28 14:32:00.012     1     1 I TelematicsSvc: onRemoteCommand id=57e382d4-bdb6-421f-ba2b-762ea11e0ef7 type=UNLOCK
+  11-28 14:32:00.620     1     1 E TelematicsSvc: command id=57e382d4-bdb6-421f-ba2b-762ea11e0ef7 type=UNLOCK result=FAILED reason=ECU_TIMEOUT elapsed=605ms
+
+## req=b42d2ef0
+journal:
+  {"request_id": "b42d2ef0-b43e-4971-bb5a-cd6de43443f0", "command": "UNLOCK", "params": {}, "received_at": 1795876329.5303512, "state": "QUEUED"}
+  {"request_id": "b42d2ef0-b43e-4971-bb5a-cd6de43443f0", "command": "UNLOCK", "params": {}, "received_at": 1795876329.5303512, "state": "FAILED", "reason": "ECU_TIMEOUT", "elapsed_ms": 606}
+logcat:
+  11-28 14:32:09.530     1     1 I TelematicsSvc: onRemoteCommand id=b42d2ef0-b43e-4971-bb5a-cd6de43443f0 type=UNLOCK
+  11-28 14:32:10.142     1     1 E TelematicsSvc: command id=b42d2ef0-b43e-4971-bb5a-cd6de43443f0 type=UNLOCK result=FAILED reason=ECU_TIMEOUT elapsed=606ms

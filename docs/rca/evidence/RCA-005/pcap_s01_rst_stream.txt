@@ -1,0 +1,66 @@
+# tshark (toolbox, --no-deps, reads only files): -d tcp.port==50051,http2. Captures: traces/samples (this build) and traces/reference (golden), scenario runner, gateway namespace.
+# RCA-005: S01 lock/unlock. SetDoorLock requests (frame, t_rel s, src, dst, HTTP/2 stream), RST_STREAM (frame, t_rel, src, stream, error 8=CANCEL), Body ECU grpc-status.
+
+##### samples S01 SetDoorLock requests (frame, t_rel, src, dst, stream ids)
+24	0.489548000	172.28.0.10	172.28.0.30	87,87,87,0
+132	1.515911000	172.28.0.10	172.28.0.30	93,93,93,0
+269	2.542074000	172.28.0.10	172.28.0.30	99,99,99,0
+394	3.819194000	172.28.0.10	172.28.0.30	105,105,105,0
+516	5.095060000	172.28.0.10	172.28.0.30	109,109,109,0
+627	6.120544000	172.28.0.10	172.28.0.30	115,115,115,0
+779	7.392996000	172.28.0.10	172.28.0.30	123,123,123,0
+900	8.671709000	172.28.0.10	172.28.0.30	127,127,127,0
+1009	9.694021000	172.28.0.10	172.28.0.30	133,133,133,0
+1133	10.968646000	172.28.0.10	172.28.0.30	137,137,137,0
+##### samples S01 RST_STREAM (frame, t_rel, src, stream ids, error)
+321	3.145015000	172.28.0.10	99	8
+322	3.145395000	172.28.0.30	99,99	0
+442	4.421334000	172.28.0.10	105	8
+831	7.995355000	172.28.0.10	123	8
+1064	10.296789000	172.28.0.10	133	8
+1185	11.570896000	172.28.0.10	137,0	8
+##### samples S01 gRPC responses from Body ECU with grpc-status (frame, t_rel, stream ids, status)
+60	0.801502000	87,87,87,0	200,application/grpc,identity, deflate, gzip,0,
+73	0.804969000	89,89,89,0	200,application/grpc,identity, deflate, gzip,0,
+114	1.218344000	91,91,91,0	200,application/grpc,identity, deflate, gzip,0,
+170	1.636628000	95,95,95,0	200,application/grpc,identity, deflate, gzip,0,
+196	1.956737000	93,93,93	200,application/grpc,identity, deflate, gzip,0,
+209	1.960044000	97,97,97,0	200,application/grpc,identity, deflate, gzip,0,
+322	3.145395000	99,99	200,application/grpc,4,Deadline Exceeded
+335	3.150476000	101,101,101,0	200,application/grpc,identity, deflate, gzip,0,
+352	3.237289000	103,103,103,0	200,application/grpc,identity, deflate, gzip,0,
+456	4.424313000	107,107,107,0	200,application/grpc,identity, deflate, gzip,0,
+544	5.248809000	111,111,111,0	200,application/grpc,identity, deflate, gzip,0,
+558	5.573338000	109,109,109	200,application/grpc,identity, deflate, gzip,0,
+571	5.576502000	113,113,113,0	200,application/grpc,identity, deflate, gzip,0,
+689	6.640631000	115,115,115,0	200,application/grpc,identity, deflate, gzip,0,
+691	6.641052000	117,117,117	200,application/grpc,identity, deflate, gzip,0,
+714	6.646517000	119,119,119,0	200,application/grpc,identity, deflate, gzip,0,
+761	7.257902000	121,121,121,0	200,application/grpc,identity, deflate, gzip,0,
+844	8.000072000	125,125,125,0	200,application/grpc,identity, deflate, gzip,0,
+936	9.063583000	127,127,127,0	200,application/grpc,identity, deflate, gzip,0,
+950	9.067575000	129,129,129,0	200,application/grpc,identity, deflate, gzip,0,
+991	9.270536000	131,131,131,0	200,application/grpc,identity, deflate, gzip,0,
+1077	10.302243000	135,135,135,0	200,application/grpc,identity, deflate, gzip,0,
+1171	11.302067000	139,139,139,0	200,application/grpc,identity, deflate, gzip,0,
+1198	11.576693000	141,141,141,0	200,application/grpc,identity, deflate, gzip,0,
+1215	11.647908000	143,143,143,0	200,application/grpc,identity, deflate, gzip,0,
+1274	13.324386000	145,145,145,0	200,application/grpc,identity, deflate, gzip,0,
+1277	15.351747000	147,147,147,0	200,application/grpc,identity, deflate, gzip,0,
+1288	16.653483000	149,149,149,0	200,application/grpc,identity, deflate, gzip,0,
+1315	17.381136000	151,151,151,0	200,application/grpc,identity, deflate, gzip,0,
+##### reference S01 SetDoorLock requests (frame, t_rel, src, dst, stream ids)
+25	0.351234000	172.28.0.10	172.28.0.30	25,25,25,0
+148	1.630894000	172.28.0.10	172.28.0.30	29,29,29,0
+307	2.908265000	172.28.0.10	172.28.0.30	37,37,37,0
+439	4.185489000	172.28.0.10	172.28.0.30	43,43,43,0
+549	5.208147000	172.28.0.10	172.28.0.30	47,47,47,0
+693	6.735674000	172.28.0.10	172.28.0.30	53,53,53,0
+842	8.016283000	172.28.0.10	172.28.0.30	59,59,59,0
+970	9.292623000	172.28.0.10	172.28.0.30	65,65,65,0
+1098	10.567573000	172.28.0.10	172.28.0.30	71,71,71,0
+1206	11.593070000	172.28.0.10	172.28.0.30	75,75,75,0
+##### reference S01 RST_STREAM (frame, t_rel, src, stream ids, error)
+##### reference S01 gRPC responses from Body ECU with grpc-status (frame, t_rel, stream ids, status)
+
+Pairing (this build): gateway RST_STREAM 321/stream 99 ~603 ms after request 269; 442/105 after 394; 831/123 after 779; 1064/133 after 1009; 1185/137 after 1133. Frame 322: Body ECU grpc-status 4 Deadline Exceeded. Reference: 10 SetDoorLock, 0 RST_STREAM.

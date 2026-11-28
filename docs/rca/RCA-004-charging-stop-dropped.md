@@ -92,7 +92,18 @@ name is not in the gateway table.
 
 ### 3.2 ADB (journal, logcat, calibration)
 
-Not collected yet (section 8). The gateway DLT log below already shows the drop.
+Gateway calibration, command journal and logcat
+([evidence/RCA-004/adb_calibration_journal_logcat.txt](evidence/RCA-004/adb_calibration_journal_logcat.txt)):
+
+```
+/vendor/etc/calibration/tcu_cal.json (TCU_GW2_CAL_P4.12.0) command_map:
+  {"LOCK": "door_lock", "UNLOCK": "door_unlock", "CLIMATE_START": "hvac_start", "CLIMATE_STOP": "hvac_stop",
+   "CHARGING_START": "charge_start", "CHARGE_STOP": "charge_stop"}
+journal: {"request_id": "c647b698-…", "command": "CHARGING_STOP", "params": {}, …, "state": "DROPPED"}
+logcat:  W TelematicsSvc: dropped command id=c647b698-… type=CHARGING_STOP (no mapping)
+```
+
+Same for the `curl` request `924731c2…`.
 
 ### 3.3 DLT logs (all three nodes, time ordered)
 
@@ -114,8 +125,15 @@ Compared with any other command (e.g. a climate start in RCA-002), there is no `
 
 ### 3.4 Network trace
 
-Not collected yet (section 8). Candidates: `traces/samples/S03_charging_session.pcap` (this build) vs
-`traces/reference/S03_charging_session.pcap` (golden), scenario S03 = charging start, status, charging stop.
+Bench captures of scenario S03 (charging start, stop)
+([evidence/RCA-004/pcap_s03_charging_stop.txt](evidence/RCA-004/pcap_s03_charging_stop.txt)):
+
+| Capture | `CHARGING_STOP` to the gateway | `SetCharging` (stop) to the Body ECU |
+|---|---|---|
+| `traces/samples/S03_charging_session.pcap` (this build) | frame 206 | **none** |
+| `traces/reference/S03_charging_session.pcap` (golden) | frame 179 (same name) | frame 185 |
+
+The golden bench receives the same name `CHARGING_STOP` and forwards it, so the regression is in this gateway build.
 
 ## 4. Analysis
 
@@ -142,8 +160,8 @@ REQ-NET-001). It will be analysed with the e2e locking and the PCAP tests.
 
 The gateway command dispatch table (TCU_GW2_SW_4.12.0) maps the charging stop command under the name `CHARGE_STOP`,
 while the backend (CVB_API_1.8.3) sends `CHARGING_STOP`, the name of its published contract; the gateway drops unknown commands with only a `WARN` log line
-and no result to the cloud. Hypothesis to confirm with the calibration: the table is the `command_map` of the gateway
-calibration (`/vendor/etc/calibration/tcu_cal.json`) rather than fixed in the software.
+and no result to the cloud. Confirmed over ADB (3.2): the table is the `command_map` of the gateway calibration `TCU_GW2_CAL_P4.12.0`
+(`/vendor/etc/calibration/tcu_cal.json`), entry `"CHARGE_STOP": "charge_stop"`.
 
 ## 6. Impact
 
@@ -161,13 +179,9 @@ calibration (`/vendor/etc/calibration/tcu_cal.json`) rather than fixed in the so
 
 ## 8. Evidence still to collect
 
-1. **ADB, gateway command journal** (`/data/misc/telematics/command_journal.jsonl`): the entry of `c647b698…` with
-   `state=DROPPED` (proof on the ECU itself).
-2. **ADB, logcat `TelematicsSvc`**: the `dropped command id=… type=CHARGING_STOP (no mapping)` line.
-3. **ADB, gateway calibration** (`cat /vendor/etc/calibration/tcu_cal.json`): the `command_map` entry for the stop command,
-   to confirm whether the name comes from the calibration.
-4. **PCAP**: S03 of this build vs the golden reference: `POST /telematics/command` with `CHARGING_STOP` present in both,
-   `SetCharging` (stop) to the Body ECU present only in the reference.
+All evidence planned for this RCA is collected: REST (Robot, `curl`), OpenAPI, DLT, ADB calibration / journal / logcat
+([adb_calibration_journal_logcat.txt](evidence/RCA-004/adb_calibration_journal_logcat.txt)) and PCAP S03
+([pcap_s03_charging_stop.txt](evidence/RCA-004/pcap_s03_charging_stop.txt)).
 
 ## 9. Run history
 
