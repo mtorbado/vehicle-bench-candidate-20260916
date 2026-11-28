@@ -18,6 +18,12 @@ API_KEY = os.environ.get("VEHICLE_API_KEY", "dev-key-001")
 # "localhost" because adb names the device after this exact string (docs/ADB_GUIDE.md).
 ADB_SERIAL = os.environ.get("ADB_SERIAL", f"127.0.0.1:{os.environ.get('ADB_PORT', '5555')}")
 
+# --- gRPC to the Body ECU (BCM-4) ------------------------------------------------------------------
+# docker compose publishes the Body ECU gRPC server on localhost:50051 (`.env`: BODY_GRPC_PORT).
+BODY_ECU_ADDR = os.environ.get("BODY_ECU_ADDR", f"127.0.0.1:{os.environ.get('BODY_GRPC_PORT', '50051')}")
+# Contract of the Body ECU delivered with the bench; the gRPC client is generated from it at import time.
+PROTO_PATH = os.environ.get("PROTO_PATH", "env/proto/vehicle_ecu.proto")
+
 # --- Timing, all justified by docs/REQUIREMENTS.md or docs/API_REFERENCE.md -----------------------
 # REQ-API-003: every accepted command reaches COMPLETED/FAILED within 5 s.
 COMMAND_TERMINAL_TIMEOUT = "5s"
@@ -28,6 +34,10 @@ POLL_INTERVAL = "500ms"
 # Upper bound for one adb call (connect, getprop, cat of a small file). Not a requirement: a local adb
 # over TCP answers in well under a second, so 20 s only catches a hung adb server or a gateway that is down.
 ADB_COMMAND_TIMEOUT = "20s"
+# Deadline of one GetBodyState call, in seconds. Not a requirement: a local gRPC read answers in milliseconds,
+# so 2 s only catches a Body ECU that is down (the gateway itself declares the ECU offline after 3 missed 2 s
+# heartbeats, REQ-ECU-001).
+GRPC_TIMEOUT_S = 2.0
 
 # --- Test data ------------------------------------------------------------------------------------
 # Vehicle identification number of the bench vehicle (docs/API_REFERENCE.md, /vehicle/status example).
