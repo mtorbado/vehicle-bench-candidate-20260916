@@ -33,10 +33,11 @@ Adb Shell
     ...    Fails if adb itself fails or if the command exits with a non-zero code.
     [Arguments]    ${command}
     Connect Gateway
-    ${result}=    Run Process    adb    -s    ${ADB_SERIAL}    shell    ${command}; echo __rc=$?
+    # "\=" keeps the "=" literal: Run Process would read "...__rc=$?" as a named option and reject it.
+    ${result}=    Run Process    adb    -s    ${ADB_SERIAL}    shell    ${command}; echo __rc\=$?
     ...    timeout=${ADB_COMMAND_TIMEOUT}
     Should Be Equal As Integers    ${result.rc}    0    adb shell failed: ${result.stderr}
-    ${output}    ${rc}=    Split String From Right    ${result.stdout.rstrip()}    __rc=    1
+    ${output}    ${rc}=    Split String From Right    ${result.stdout.rstrip()}    __rc\=    1
     Should Be Equal As Integers    ${rc}    0    '${command}' exited with ${rc}: ${output}
     RETURN    ${output.rstrip()}
 
