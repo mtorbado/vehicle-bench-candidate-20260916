@@ -6,7 +6,7 @@
 | Severity | S3 degraded: the app shows a set point the vehicle does not have, which hides RCA-001 and RCA-002 from the user |
 | Component suspected | backend (CVB_API_1.8.3): source of `climate.target_temp_c` in `GET /vehicle/status` |
 | Detected by | `03_e2e/climate.robot` › `Backend shows the set point applied by the Body ECU` |
-| Reproducibility | not run yet |
+| Reproducibility | always: failed in 1 of 1 runs (last run 2026-11-28T13:15:30: FAIL) |
 | Build | TCU_GW2_SW_4.12.0, CVB_API_1.8.3, BCM4_SW_2.7.1 |
 
 ## 0. How it was found
@@ -42,7 +42,14 @@ converged (10 s). The backend keeps showing the **requested** value although the
 
 ## 2. Reproduction steps
 
-New test (not run yet):
+New test, first run 2026-11-28 13:15:30Z (toolbox): **FAIL**, request_id `c48c5fbe-762f-4fb7-88aa-1be7c0d63559`:
+
+```
+Keyword 'Backend Set Point Should Equal Body Ecu' failed after retrying for 10 seconds.
+The last error was: backend climate.target_temp_c=35.0, Body ECU target_temp_c=28.0 (raw 56)
+```
+
+Command:
 
 ```bash
 docker compose run --rm toolbox robot --variablefile robot/variables/bench_ci.py --outputdir results --test "Backend shows the set point applied by the Body ECU" robot/tests/03_e2e/climate.robot
@@ -56,6 +63,7 @@ Earlier observations (already recorded in other RCAs):
 | RCA-002, `Climate start applies the requested set point` (12:59:58Z) | 22.5 | 22.5 | 22.0 | `9c739688-fd6d-4475-8d1a-944eeb882fa9` |
 | RCA-002, same test (13:00:11Z) | 19.5 | 19.5 | 19.0 | `3dd379fe-5585-416b-881f-fa8c0cc040d7` |
 | RCA-002, `VHAL mirror follows the Body ECU…` (13:00:25Z) | 21.5 | 21.5 | 21.0 | `432fc005-e9ce-4129-8227-af619ed1aa58` |
+| **RCA-003 test** `Backend shows the set point applied by the Body ECU` (13:15:31Z) | 35.0 | 35.0 | 28.0 (raw 56) | `c48c5fbe-762f-4fb7-88aa-1be7c0d63559` |
 | RCA-002, manual `curl` (13:13:43Z) | 22.5 | 22.5 | 22.0 (`HVAC_TEMPERATURE_SET` via `:8081/telematics/state`) | `d06a52f5-96aa-416b-bcc2-c24d008ba5dc` |
 
 ## 3. Evidence
@@ -100,8 +108,8 @@ Not collected yet (section 8). It is the evidence that decides between the two h
 
 1. **The vehicle side is consistent** (fact): Body ECU and gateway VHAL agree (22.0 / 28.0), and the gateway sends a
    state report after the change (`state report sent … http=204`), which the backend applies (`state report applied`).
-2. **The backend shows another value** (fact): the requested one (22.5 / 35.0), in 5 of 5 observations
-   (3 Robot rows, 2 manual reproductions).
+2. **The backend shows another value** (fact): the requested one (22.5 / 35.0), in 6 of 6 observations
+   (3 Robot rows of RCA-002, 2 manual reproductions, 1 run of the dedicated test).
 3. **Why** (hypothesis, two candidates that the logs cannot separate because the report payload is not logged):
    - a) the backend fills `climate.target_temp_c` from the last value requested by the user instead of the report; or
    - b) the gateway state report does not carry the applied set point, and the backend keeps the requested one.
@@ -131,8 +139,7 @@ contradicting the published contract ("last vehicle state reported by the Telema
 
 ## 8. Evidence still to collect
 
-1. **First run of the new test** (section 2).
-2. **PCAP** (`traces/pcap/live/tcu_*.pcap` around 12:59:58Z): body of `POST /internal/vehicle/state-report` right
+1. **PCAP** (`traces/pcap/live/tcu_*.pcap` around 12:59:58Z): body of `POST /internal/vehicle/state-report` right
    after the 22.5 °C command, to decide between hypotheses (a) and (b).
 
 ## 9. Run history
@@ -142,4 +149,5 @@ Appended by `update_rca_reproducibility.py` (skill `record-rca`); do not edit by
 <!-- run-history:start -->
 | Run (runner clock) | Where | Test | Result | Failed rows |
 |---|---|---|---|---|
+| 2026-11-28T13:15:30 | toolbox | `03_e2e/climate.robot` › Backend shows the set point applied by the Body ECU | FAIL | - |
 <!-- run-history:end -->
