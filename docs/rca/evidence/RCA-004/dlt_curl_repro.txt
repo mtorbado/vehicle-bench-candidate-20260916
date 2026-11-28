@@ -1,0 +1,29 @@
+# DLT lines of the RCA-004 curl reproduction, all nodes, time ordered:
+#   charging start req=99890d85-12e6-4800-ac15-a60e058fe1d4, charging stop req=924731c2-fb13-4049-9ad8-cc11596ecba6,
+#   plus the Body ECU charging state snapshots up to the final reset (14:21:34Z).
+# Commands: grep -h 'req=99890d85\|req=924731c2' traces/logs/*.dlt | sort ;
+#   awk '$1>="2026-11-28T14:21:23" && $1<="2026-11-28T14:21:34.4"' traces/logs/{tcu,body_ecu}.dlt | grep -E ' SYNC | CHG ' | sort
+
+2026-11-28T14:21:17.092831Z 033227.284 CLD1 API  CMD  INFO  0x3A2F dispatching to vehicle req=99890d85-12e6-4800-ac15-a60e058fe1d4 command=CHARGING_START tcu=http://ecu-gateway:8081
+2026-11-28T14:21:17.112572Z 033229.634 TCU1 TCU  CMD  INFO  0x8BDC remote command received req=99890d85-12e6-4800-ac15-a60e058fe1d4 command=CHARGING_START params={"target_soc_percent":80}
+2026-11-28T14:21:17.113371Z 033229.634 TCU1 TCU  GRPC INFO  0x8BDD SetCharging -> req=99890d85-12e6-4800-ac15-a60e058fe1d4 deadline_ms=1500 peer=body-ecu:50051
+2026-11-28T14:21:17.114368Z 033231.549 BCM4 BODY CHG  INFO  0x2114 SetCharging received req=99890d85-12e6-4800-ac15-a60e058fe1d4 action=CHARGING_START target_soc=80
+2026-11-28T14:21:17.114372Z 033227.306 CLD1 API  CMD  INFO  0x3A30 accepted by tcu req=99890d85-12e6-4800-ac15-a60e058fe1d4 tcu_result=QUEUED queue_depth=1
+2026-11-28T14:21:17.156916Z 033231.592 BCM4 BODY CHG  INFO  0x2115 SetCharging done req=99890d85-12e6-4800-ac15-a60e058fe1d4 state=CHARGING soc=42
+2026-11-28T14:21:17.157735Z 033229.679 TCU1 TCU  GRPC INFO  0x8BDE SetCharging <- req=99890d85-12e6-4800-ac15-a60e058fe1d4 result=OK detail=charging started elapsed_ms=44
+2026-11-28T14:21:17.158283Z 033229.679 TCU1 TCU  CMD  INFO  0x8BDF command finished req=99890d85-12e6-4800-ac15-a60e058fe1d4 command=CHARGING_START result=COMPLETED reason=OK elapsed_ms=44
+2026-11-28T14:21:17.162248Z 033227.354 CLD1 API  TLM  INFO  0x3A32 command result req=99890d85-12e6-4800-ac15-a60e058fe1d4 status=COMPLETED reason=OK elapsed_ms=44
+2026-11-28T14:21:17.163324Z 033229.684 TCU1 TCU  CLD  DEBUG 0x8BE0 result reported to backend req=99890d85-12e6-4800-ac15-a60e058fe1d4 http=204
+2026-11-28T14:21:23.190402Z 033233.382 CLD1 API  CMD  INFO  0x3A38 dispatching to vehicle req=924731c2-fb13-4049-9ad8-cc11596ecba6 command=CHARGING_STOP tcu=http://ecu-gateway:8081
+2026-11-28T14:21:23.201206Z 033235.722 TCU1 TCU  CMD  INFO  0x8BEB remote command received req=924731c2-fb13-4049-9ad8-cc11596ecba6 command=CHARGING_STOP params={}
+2026-11-28T14:21:23.201949Z 033235.723 TCU1 TCU  CMD  WARN  0x8BEC no handler for command, dropping req=924731c2-fb13-4049-9ad8-cc11596ecba6 command=CHARGING_STOP known=CHARGE_STOP,CHARGING_START,CLIMATE_START,CLIMATE_STOP,LOCK,UNLOCK
+2026-11-28T14:21:23.202984Z 033233.394 CLD1 API  CMD  INFO  0x3A39 accepted by tcu req=924731c2-fb13-4049-9ad8-cc11596ecba6 tcu_result=QUEUED queue_depth=1
+
+2026-11-28T14:21:23.003178Z 033237.438 BCM4 BODY CHG  DEBUG 0x2119 soc step soc=44 target=80
+2026-11-28T14:21:23.027967Z 033235.549 TCU1 TCU  SYNC INFO  0x8BE9 body state changed seq=3 door_lock=1 hvac_on=0 hvac_set=22.0 chg=CHARGING soc=44
+2026-11-28T14:21:26.008438Z 033240.443 BCM4 BODY CHG  DEBUG 0x211B soc step soc=45 target=80
+2026-11-28T14:21:28.054480Z 033240.576 TCU1 TCU  SYNC INFO  0x8BF1 body state changed seq=4 door_lock=1 hvac_on=0 hvac_set=22.0 chg=CHARGING soc=45
+2026-11-28T14:21:29.013635Z 033243.449 BCM4 BODY CHG  DEBUG 0x211D soc step soc=46 target=80
+2026-11-28T14:21:32.018369Z 033246.453 BCM4 BODY CHG  DEBUG 0x211E soc step soc=47 target=80
+2026-11-28T14:21:33.074356Z 033245.596 TCU1 TCU  SYNC INFO  0x8BF7 body state changed seq=6 door_lock=1 hvac_on=0 hvac_set=22.0 chg=CHARGING soc=47
+2026-11-28T14:21:34.341481Z 033246.863 TCU1 TCU  SYNC INFO  0x8BFA body state changed seq=0 door_lock=1 hvac_on=0 hvac_set=22.0 chg=IDLE soc=42
