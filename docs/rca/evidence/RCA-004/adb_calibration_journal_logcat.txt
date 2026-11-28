@@ -1,0 +1,25 @@
+# ADB, read only, from the toolbox (adb -s ecu-gateway:5555 shell ...), gateway clock Sat Nov 28 16:41:10 UTC 2026
+# Gateway build: TCU_GW2_SW_4.12.0 / OEM/aaos_tcu_gw2/tcu_gw2:14/UQ1A.240205.004/eng.bench:userdebug/dev-keys
+# Commands: cat /vendor/etc/calibration/tcu_cal.json ; grep <id> /data/misc/telematics/command_journal.jsonl ;
+#           logcat -d | grep <id>
+
+# RCA-004: command table of the gateway calibration and the CHARGING_STOP requests (journal state DROPPED, logcat 'no mapping').
+
+## Calibration /vendor/etc/calibration/tcu_cal.json (calibration_id TCU_GW2_CAL_P4.12.0), relevant keys
+  "command_map": {"LOCK": "door_lock", "UNLOCK": "door_unlock", "CLIMATE_START": "hvac_start", "CLIMATE_STOP": "hvac_stop", "CHARGING_START": "charge_start", "CHARGE_STOP": "charge_stop"}
+
+## req=c647b698
+journal:
+  {"request_id": "c647b698-27e0-4cdc-b3fc-b85924017265", "command": "CHARGING_STOP", "params": {}, "received_at": 1795875014.6907463, "state": "QUEUED"}
+  {"request_id": "c647b698-27e0-4cdc-b3fc-b85924017265", "command": "CHARGING_STOP", "params": {}, "received_at": 1795875014.6907463, "state": "DROPPED"}
+logcat:
+  11-28 14:10:14.690     1     1 I TelematicsSvc: onRemoteCommand id=c647b698-27e0-4cdc-b3fc-b85924017265 type=CHARGING_STOP
+  11-28 14:10:14.691     1     1 W TelematicsSvc: dropped command id=c647b698-27e0-4cdc-b3fc-b85924017265 type=CHARGING_STOP (no mapping)
+
+## req=924731c2
+journal:
+  {"request_id": "924731c2-fb13-4049-9ad8-cc11596ecba6", "command": "CHARGING_STOP", "params": {}, "received_at": 1795875683.2015607, "state": "QUEUED"}
+  {"request_id": "924731c2-fb13-4049-9ad8-cc11596ecba6", "command": "CHARGING_STOP", "params": {}, "received_at": 1795875683.2015607, "state": "DROPPED"}
+logcat:
+  11-28 14:21:23.201     1     1 I TelematicsSvc: onRemoteCommand id=924731c2-fb13-4049-9ad8-cc11596ecba6 type=CHARGING_STOP
+  11-28 14:21:23.202     1     1 W TelematicsSvc: dropped command id=924731c2-fb13-4049-9ad8-cc11596ecba6 type=CHARGING_STOP (no mapping)

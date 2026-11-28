@@ -96,8 +96,17 @@ GET /vehicle/status (after the next state report)
 
 ### 3.2 ADB (VHAL, journal, logcat)
 
-Not collected yet (see section 8, items 1 and 2). The DLT lines below already show that the gateway received the
-commands.
+Gateway command journal and logcat ([evidence/RCA-001/adb_journal_logcat.txt](evidence/RCA-001/adb_journal_logcat.txt)):
+the 4 out-of-range requests of the Robot run and the `curl` one are in `/data/misc/telematics/command_journal.jsonl`
+with their original value and `"state": "COMPLETED", "reason": "OK"`, and in `logcat` (`TelematicsSvc: onRemoteCommand
+… type=CLIMATE_START`, `… result=COMPLETED reason=OK`). Proof on the vehicle itself that they were executed:
+
+```
+{"request_id": "e167ed50-…", "command": "CLIMATE_START", "params": {"target_temp_c": 35.0}, …, "state": "COMPLETED", "reason": "OK", …}
+I VehicleHal: HVAC_TEMPERATURE_SET raw=70 (35.0C) HVAC_POWER_ON=1 (req=e167ed50-…)
+```
+
+The `VehicleHal` line logs the raw value the gateway **sent** (70); the Body ECU then clamps it to 56 (3.3).
 
 ### 3.3 DLT logs (all three nodes, time ordered)
 
@@ -140,7 +149,15 @@ Manual reproduction `c5919332…` (35.0 °C), without the test-cadence artefact 
 
 ### 3.4 Network trace
 
-Not collected yet (see section 8, item 3).
+Bench captures of scenario S04 (climate start 16.0 / 28.0 / 35.0 °C)
+([evidence/RCA-001/pcap_s04_out_of_range.txt](evidence/RCA-001/pcap_s04_out_of_range.txt)):
+
+| Capture | 35.0 °C |
+|---|---|
+| `traces/samples/S04_api_validation.pcap` (this build) | `POST /telematics/command` `CLIMATE_START {"target_temp_c": 35.0}` frame 235 → `SetClimate` frame 241 |
+| `traces/reference/S04_api_validation.pcap` (golden) | **not sent**: only 16.0 and 28.0 are forwarded (frames 64, 160) |
+
+On the golden bench the out-of-range value never leaves the backend; in this build it reaches the Body ECU.
 
 ## 4. Analysis
 
@@ -204,11 +221,9 @@ downstream nodes do not compensate: the Body ECU clamps silently and the command
 
 ## 8. Evidence still to collect
 
-1. **ADB, gateway command journal** (`/data/misc/telematics/command_journal.jsonl`): the 4 request ids with
-   `state=COMPLETED`, proof on the ECU itself that the command was executed.
-2. **ADB, logcat `TelematicsSvc`**: `onRemoteCommand id=… type=CLIMATE_START` and `result=COMPLETED` lines.
-3. **PCAP** (`traces/pcap/live/tcu_*.pcap` covering 12:17:43Z): `POST /telematics/command` with the out-of-range value
-   and the `SetClimate` gRPC call with `target_temp_raw=30/56/70/-10`, frame numbers and times.
+All evidence planned for this RCA is collected: REST (Robot, `curl`), OpenAPI, DLT, ADB journal and logcat
+([adb_journal_logcat.txt](evidence/RCA-001/adb_journal_logcat.txt)) and PCAP S04
+([pcap_s04_out_of_range.txt](evidence/RCA-001/pcap_s04_out_of_range.txt)).
 
 ## 9. Run history
 

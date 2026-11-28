@@ -1,0 +1,52 @@
+# ADB, read only, from the toolbox (adb -s ecu-gateway:5555 shell ...), gateway clock Sat Nov 28 16:41:10 UTC 2026
+# Gateway build: TCU_GW2_SW_4.12.0 / OEM/aaos_tcu_gw2/tcu_gw2:14/UQ1A.240205.004/eng.bench:userdebug/dev-keys
+# Commands: cat /vendor/etc/calibration/tcu_cal.json ; grep <id> /data/misc/telematics/command_journal.jsonl ;
+#           logcat -d | grep <id>
+
+# RCA-001: the out-of-range climate starts reached the gateway and were executed (journal state COMPLETED). Note: logcat
+# 'VehicleHal: HVAC_TEMPERATURE_SET raw=70 (35.0C)' logs the raw value SENT by the gateway; the Body ECU clamps it (DLT).
+
+## req=24f49c51
+journal:
+  {"request_id": "24f49c51-05db-43bb-b9a9-eec53184639f", "command": "CLIMATE_START", "params": {"target_temp_c": 15.5}, "received_at": 1795868263.315372, "state": "QUEUED"}
+  {"request_id": "24f49c51-05db-43bb-b9a9-eec53184639f", "command": "CLIMATE_START", "params": {"target_temp_c": 15.5}, "received_at": 1795868263.315372, "state": "COMPLETED", "reason": "OK", "elapsed_ms": 54}
+logcat:
+  11-28 12:17:43.315     1     1 I TelematicsSvc: onRemoteCommand id=24f49c51-05db-43bb-b9a9-eec53184639f type=CLIMATE_START
+  11-28 12:17:43.370     1     1 I VehicleHal: HVAC_TEMPERATURE_SET raw=30 (15.0C) HVAC_POWER_ON=1 (req=24f49c51-05db-43bb-b9a9-eec53184639f)
+  11-28 12:17:43.370     1     1 I TelematicsSvc: command id=24f49c51-05db-43bb-b9a9-eec53184639f type=CLIMATE_START result=COMPLETED reason=OK elapsed=54ms
+
+## req=60c27392
+journal:
+  {"request_id": "60c27392-c73c-4106-97a5-1bea146c33a9", "command": "CLIMATE_START", "params": {"target_temp_c": 28.5}, "received_at": 1795868263.3954475, "state": "QUEUED"}
+  {"request_id": "60c27392-c73c-4106-97a5-1bea146c33a9", "command": "CLIMATE_START", "params": {"target_temp_c": 28.5}, "received_at": 1795868263.3954475, "state": "COMPLETED", "reason": "OK", "elapsed_ms": 62}
+logcat:
+  11-28 12:17:43.395     1     1 I TelematicsSvc: onRemoteCommand id=60c27392-c73c-4106-97a5-1bea146c33a9 type=CLIMATE_START
+  11-28 12:17:43.458     1     1 I VehicleHal: HVAC_TEMPERATURE_SET raw=56 (28.0C) HVAC_POWER_ON=1 (req=60c27392-c73c-4106-97a5-1bea146c33a9)
+  11-28 12:17:43.458     1     1 I TelematicsSvc: command id=60c27392-c73c-4106-97a5-1bea146c33a9 type=CLIMATE_START result=COMPLETED reason=OK elapsed=62ms
+
+## req=e167ed50
+journal:
+  {"request_id": "e167ed50-7fb3-4157-8587-68cb0b0b7978", "command": "CLIMATE_START", "params": {"target_temp_c": 35.0}, "received_at": 1795868263.4696195, "state": "QUEUED"}
+  {"request_id": "e167ed50-7fb3-4157-8587-68cb0b0b7978", "command": "CLIMATE_START", "params": {"target_temp_c": 35.0}, "received_at": 1795868263.4696195, "state": "COMPLETED", "reason": "OK", "elapsed_ms": 58}
+logcat:
+  11-28 12:17:43.469     1     1 I TelematicsSvc: onRemoteCommand id=e167ed50-7fb3-4157-8587-68cb0b0b7978 type=CLIMATE_START
+  11-28 12:17:43.532     1     1 I VehicleHal: HVAC_TEMPERATURE_SET raw=70 (35.0C) HVAC_POWER_ON=1 (req=e167ed50-7fb3-4157-8587-68cb0b0b7978)
+  11-28 12:17:43.533     1     1 I TelematicsSvc: command id=e167ed50-7fb3-4157-8587-68cb0b0b7978 type=CLIMATE_START result=COMPLETED reason=OK elapsed=58ms
+
+## req=0f81e06a
+journal:
+  {"request_id": "0f81e06a-71a3-4925-91fc-786d501f1b90", "command": "CLIMATE_START", "params": {"target_temp_c": -5.0}, "received_at": 1795868263.5491953, "state": "QUEUED"}
+  {"request_id": "0f81e06a-71a3-4925-91fc-786d501f1b90", "command": "CLIMATE_START", "params": {"target_temp_c": -5.0}, "received_at": 1795868263.5491953, "state": "COMPLETED", "reason": "OK", "elapsed_ms": 42}
+logcat:
+  11-28 12:17:43.549     1     1 I TelematicsSvc: onRemoteCommand id=0f81e06a-71a3-4925-91fc-786d501f1b90 type=CLIMATE_START
+  11-28 12:17:43.596     1     1 I VehicleHal: HVAC_TEMPERATURE_SET raw=-10 (-5.0C) HVAC_POWER_ON=1 (req=0f81e06a-71a3-4925-91fc-786d501f1b90)
+  11-28 12:17:43.597     1     1 I TelematicsSvc: command id=0f81e06a-71a3-4925-91fc-786d501f1b90 type=CLIMATE_START result=COMPLETED reason=OK elapsed=42ms
+
+## req=c5919332
+journal:
+  {"request_id": "c5919332-70f6-48da-aa87-c2a66befda25", "command": "CLIMATE_START", "params": {"target_temp_c": 35.0}, "received_at": 1795869648.199357, "state": "QUEUED"}
+  {"request_id": "c5919332-70f6-48da-aa87-c2a66befda25", "command": "CLIMATE_START", "params": {"target_temp_c": 35.0}, "received_at": 1795869648.199357, "state": "COMPLETED", "reason": "OK", "elapsed_ms": 52}
+logcat:
+  11-28 12:40:48.199     1     1 I TelematicsSvc: onRemoteCommand id=c5919332-70f6-48da-aa87-c2a66befda25 type=CLIMATE_START
+  11-28 12:40:48.251     1     1 I VehicleHal: HVAC_TEMPERATURE_SET raw=70 (35.0C) HVAC_POWER_ON=1 (req=c5919332-70f6-48da-aa87-c2a66befda25)
+  11-28 12:40:48.252     1     1 I TelematicsSvc: command id=c5919332-70f6-48da-aa87-c2a66befda25 type=CLIMATE_START result=COMPLETED reason=OK elapsed=52ms

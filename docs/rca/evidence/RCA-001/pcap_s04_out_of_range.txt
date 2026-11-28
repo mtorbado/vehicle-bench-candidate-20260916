@@ -1,0 +1,12 @@
+# tshark (toolbox, --no-deps, reads only files). Captures: traces/samples (this build) and traces/reference (golden),
+# scenario S04_api_validation: climate start at 16.0 / 28.0 / 35.0 degC among other API checks.
+# Commands: tshark -r <pcap> -Y 'http.request.uri == "/telematics/command"' -T fields -e frame.number -e frame.time_relative -e http.file_data
+#           tshark -r <pcap> -d tcp.port==50051,http2 -Y 'http2.headers.path contains "SetClimate"' -T fields -e frame.number -e frame.time_relative
+
+| Capture   | 16.0 degC forwarded      | 28.0 degC forwarded       | 35.0 degC forwarded              |
+|-----------|--------------------------|---------------------------|----------------------------------|
+| samples   | frame 40 -> SetClimate 46 | frame 138 -> SetClimate 144 | **frame 235 -> SetClimate 241** |
+| reference | frame 64 -> SetClimate 70 | frame 160 -> SetClimate 166 | not sent (rejected by the backend) |
+
+samples frame 235 body: {"request_id": "6a819339-77f6-44ba-9141-4d9736937838", "command": "CLIMATE_START", "params": {"target_temp_c": 35.0}}
+Finding: in this build the backend forwards 35.0 degC to the vehicle; on the golden bench it never left the backend.

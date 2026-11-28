@@ -5,7 +5,7 @@
 | Requirement(s) violated | REQ-LCK-003, REQ-NET-001 |
 | Severity | S2 function lost: about one door command in three is reported to the app as failed while the doors did move, so the app shows the wrong lock state to the user |
 | Component suspected | gateway (TCU-GW-2): gRPC deadline of `SetDoorLock` (600 ms) shorter than the Body ECU door actuation (up to 800 ms on the bench, up to 1 s by requirement) |
-| Detected by | `03_e2e/central_locking.robot` › `Lock and unlock cycles never fail` |
+| Detected by | `03_e2e/central_locking.robot` › `Lock and unlock cycles never fail`<br>`04_diagnostics/grpc_deadlines.robot` › `No SetDoorLock stream is cancelled by the gateway` |
 | Reproducibility | always: failed in 1 of 1 runs (last run 2026-11-28T14:26:32: FAIL) |
 | Build | TCU_GW2_SW_4.12.0, CVB_API_1.8.3, BCM4_SW_2.7.1 |
 
@@ -80,6 +80,17 @@ The VHAL `DOOR_LOCK` read 1.5 s after a `FAILED` command can still show the old 
 until the next periodic poll (5 s); this stays within the 10 s of REQ-ADB-002, so it is an observation, not a defect.
 The Body ECU log (3.3) is the physical truth.
 
+Gateway calibration, command journal and logcat
+([evidence/RCA-005/adb_calibration_journal_logcat.txt](evidence/RCA-005/adb_calibration_journal_logcat.txt)):
+
+```
+/vendor/etc/calibration/tcu_cal.json (TCU_GW2_CAL_P4.12.0):
+  "door_lock_ack_timeout_ms": 600,  "hvac_ack_timeout_ms": 1500,  "charging_ack_timeout_ms": 1500
+journal: {"request_id": "d954b383-…", "command": "UNLOCK", …, "state": "FAILED", "reason": "ECU_TIMEOUT", "elapsed_ms": 603}
+logcat:  E TelematicsSvc: command id=d954b383-… type=UNLOCK result=FAILED reason=ECU_TIMEOUT elapsed=603ms
+```
+
+
 ### 3.3 DLT logs (all three nodes, time ordered)
 
 Full trace of one `FAILED` unlock (`d954b383…`, actuation 791 ms) in
@@ -107,9 +118,20 @@ announced by the Body ECU and the gateway result:
 
 ### 3.4 Network trace
 
-Already seen while checking the PCAP resource, not yet with frame numbers: `traces/samples/S01_lock_unlock_cycles.pcap`
-(this build) has 10 `SetDoorLock` calls and **5 `RST_STREAM` sent by the gateway** (error code 8, CANCEL);
-`traces/reference/S01_lock_unlock_cycles.pcap` (golden) has 10 calls and 0. To be detailed (section 8).
+Bench captures of scenario S01 (5 unlock/lock cycles)
+([evidence/RCA-005/pcap_s01_rst_stream.txt](evidence/RCA-005/pcap_s01_rst_stream.txt)):
+
+| `SetDoorLock` request (frame, t) | HTTP/2 stream | `RST_STREAM` by the gateway (frame, t) | Δ |
+|---|---|---|---|
+| 269, 2.542 s | 99 | 321, 3.145 s (error 8, CANCEL) | 603 ms |
+| 394, 3.819 s | 105 | 442, 4.421 s | 602 ms |
+| 779, 7.393 s | 123 | 831, 7.995 s | 602 ms |
+| 1009, 9.694 s | 133 | 1064, 10.297 s | 603 ms |
+| 1133, 10.969 s | 137 | 1185, 11.571 s | 602 ms |
+
+`traces/samples/S01_lock_unlock_cycles.pcap` (this build): 10 `SetDoorLock`, **5 cancelled by the gateway** ~600 ms after
+the request (frame 322: Body ECU answers `grpc-status 4 Deadline Exceeded`).
+`traces/reference/S01_lock_unlock_cycles.pcap` (golden): 10 `SetDoorLock`, **0** `RST_STREAM` (REQ-NET-001).
 
 ## 4. Analysis
 
@@ -130,8 +152,8 @@ Already seen while checking the PCAP resource, not yet with frame numbers: `trac
 
 The gateway (TCU_GW2_SW_4.12.0) calls `SetDoorLock` with a 600 ms gRPC deadline, shorter than the door actuation time
 of the Body ECU (up to ~800 ms measured, up to 1 s required), so it cancels every slower actuation and reports
-`ECU_TIMEOUT` while the actuator completes. Hypothesis to confirm with the calibration: the deadline comes from the
-gateway calibration (`door_lock_ack_timeout_ms` in `/vendor/etc/calibration/tcu_cal.json`).
+`ECU_TIMEOUT` while the actuator completes. Confirmed over ADB (3.2): the deadline is the gateway calibration parameter
+`door_lock_ack_timeout_ms: 600` (calibration `TCU_GW2_CAL_P4.12.0`), while HVAC and charging use 1500 ms.
 
 ## 6. Impact
 
@@ -150,12 +172,10 @@ gateway calibration (`door_lock_ack_timeout_ms` in `/vendor/etc/calibration/tcu_
 
 ## 8. Evidence still to collect
 
-1. **ADB, gateway calibration** (`cat /vendor/etc/calibration/tcu_cal.json`): `door_lock_ack_timeout_ms` and the HVAC /
-   charging deadlines, to confirm the hypothesis of section 5.
-2. **PCAP with frame numbers**: the 5 `RST_STREAM` of the sample S01 capture, matched to their `SetDoorLock` calls, vs 0 in
-   the golden reference; when the PCAP test runs it adds the run to this RCA.
-
-**PCAP collected** ([evidence/RCA-005/pcap_s01_rst_stream.txt](evidence/RCA-005/pcap_s01_rst_stream.txt)): PCAP S01: 5 RST_STREAM by the gateway ~603 ms after their SetDoorLock (frames 321, 442, 831, 1064, 1185), 0 in the reference.
+All evidence planned for this RCA is collected: REST (Robot, `curl`), OpenAPI, DLT, ADB calibration / journal / logcat
+([adb_calibration_journal_logcat.txt](evidence/RCA-005/adb_calibration_journal_logcat.txt)) and PCAP S01 with frame numbers
+([pcap_s01_rst_stream.txt](evidence/RCA-005/pcap_s01_rst_stream.txt)). The PCAP test `No SetDoorLock stream is cancelled
+by the gateway` (`04_diagnostics/grpc_deadlines.robot`) will add its runs here once its steps exist.
 
 ## 9. Run history
 

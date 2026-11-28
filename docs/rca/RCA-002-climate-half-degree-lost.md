@@ -93,8 +93,15 @@ DLT of the same request: `temperature encoded temp_c=22.5 raw=44 quantize=floor_
 ### 3.2 ADB (VHAL, journal, logcat)
 
 The VHAL value read over ADB (`/data/vendor/vhal/props.json`) is in the failure messages above (`HVAC_TEMPERATURE_SET=22.0`).
-The gateway calibration (`/vendor/etc/calibration/tcu_cal.json`, keys `hvac_temp_scale` / `hvac_temp_quantize`) has not
-been read yet (see section 8).
+Gateway calibration and logcat ([evidence/RCA-002/adb_calibration_journal_logcat.txt](evidence/RCA-002/adb_calibration_journal_logcat.txt)):
+
+```
+/vendor/etc/calibration/tcu_cal.json (TCU_GW2_CAL_P4.12.0):  "hvac_temp_scale": 2,  "hvac_temp_quantize": "floor_integer"
+I VehicleHal: HVAC_TEMPERATURE_SET raw=44 (22.0C) HVAC_POWER_ON=1 (req=9c739688-…)      <- requested 22.5
+I VehicleHal: HVAC_TEMPERATURE_SET raw=38 (19.0C) HVAC_POWER_ON=1 (req=3dd379fe-…)      <- requested 19.5
+```
+
+The journal keeps the requested value (`"params": {"target_temp_c": 22.5}`, `"state": "COMPLETED"`).
 
 ### 3.3 DLT logs (all three nodes, time ordered)
 
@@ -126,7 +133,10 @@ Raw signal of the contract (`env/proto/vehicle_ecu.proto`, published with the be
 
 ### 3.4 Network trace
 
-Not collected yet (see section 8).
+Bench captures of scenario S02 (climate start 22.5 °C)
+([evidence/RCA-002/pcap_s02_state_report.txt](evidence/RCA-002/pcap_s02_state_report.txt)): the state report the gateway
+sends to the backend carries `target_temp_c: 22.0` in this build (`traces/samples/…`, frames 70 and 112) and
+`22.5` on the golden bench (`traces/reference/…`, frames 65 and 128).
 
 ## 4. Analysis
 
@@ -151,8 +161,8 @@ Whole degrees are not affected (22.0, 16.0, 28.0 pass), which is consistent with
 
 The gateway (TCU_GW2_SW_4.12.0) encodes the HVAC set point with integer-degree quantization
 (`quantize=floor_integer` in its own log) before scaling to the 0.5 °C raw signal, so any x.5 °C is sent as x.0 °C.
-Hypothesis to confirm with the calibration: the quantization mode comes from the gateway calibration
-(`hvac_temp_quantize`) rather than being fixed in the software.
+Confirmed over ADB (3.2): the mode is the gateway calibration parameter `hvac_temp_quantize: "floor_integer"`
+(calibration `TCU_GW2_CAL_P4.12.0`), with `hvac_temp_scale: 2`.
 
 Contributing, separate defect (backend, REQ-CLI-004): `/vehicle/status` reports the requested set point instead of the
 one reported by the vehicle, which hides the difference from the user. Recorded as
@@ -176,14 +186,9 @@ one reported by the vehicle, which hides the difference from the user. Recorded 
 
 ## 8. Evidence still to collect
 
-1. **ADB, gateway calibration** (`cat /vendor/etc/calibration/tcu_cal.json`): the HVAC encoding keys
-   (`hvac_temp_scale`, `hvac_temp_quantize`), to confirm whether the quantization is a calibration parameter.
-2. **ADB, logcat `VehicleHal`**: `HVAC_TEMPERATURE_SET raw=… (…C)` lines for the three request ids.
-3. **PCAP** (`traces/pcap/live/tcu_*.pcap` around 12:59:58Z): `SetClimate` with `target_temp_raw=44` for 22.5 °C, and
-   the state report the gateway sends to the backend (does it carry `target_temp_c=22.0`? It decides point 5 of
-   section 4).
-
-**PCAP collected** ([evidence/RCA-002/pcap_s02_state_report.txt](evidence/RCA-002/pcap_s02_state_report.txt)): PCAP S02: state report target_temp_c 22.0 (frame 70) vs 22.5 in the reference (frame 65).
+All evidence planned for this RCA is collected: REST (Robot, `curl`), OpenAPI, DLT, ADB calibration / journal / logcat
+([adb_calibration_journal_logcat.txt](evidence/RCA-002/adb_calibration_journal_logcat.txt)) and PCAP S02
+([pcap_s02_state_report.txt](evidence/RCA-002/pcap_s02_state_report.txt)).
 
 ## 9. Run history
 
