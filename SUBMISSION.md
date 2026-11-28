@@ -45,7 +45,16 @@ docker compose run --rm toolbox robot --variablefile robot/variables/bench_ci.py
 _..._
 
 ## AI usage
-_..._
+Claude (Opus 5.5, Claude desktop app) was used throughout. As I had no previous Robot Framework or
+vehicle bench experience, I wrote the test scenarios myself in Gherkin (`features/`) from
+`docs/REQUIREMENTS.md`; Claude translated them into Robot Framework with a documented skill
+([`from-gherkin-to-robot`](.claude/skills/from-gherkin-to-robot/SKILL.md)) and implemented the keywords step by
+step on separate branches, which I reviewed before merging into `main`. The
+[`explain`](.claude/skills/explain/SKILL.md) skill was used to clarify Robot Framework and vehicle-system
+concepts in plain language and to improve the readability of the documentation. Test results are judged
+with the [`evaluate-test-results`](.claude/skills/evaluate-test-results/SKILL.md) skill: no test is weakened
+to turn green and every failure is classified as a test bug or a system defect. Details of the process and
+how each step was verified: `docs/TEST_STRATEGY.md` §9.
 
 ## Bench modifications
 None in `env/` or `docker-compose.yml`. On my machine port 8000 was taken by another local service, so I
