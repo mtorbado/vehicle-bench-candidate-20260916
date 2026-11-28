@@ -53,8 +53,11 @@ BACKEND=http://localhost:8001 sh docs/rca/evidence/RCA-002/repro_curl.sh   # thi
 TEMP=19.5 sh docs/rca/evidence/RCA-002/repro_curl.sh                       # any x.5 value
 ```
 
-Expected if the defect is present: `HVAC_TEMPERATURE_SET: 22.0` on the gateway and `target_temp_c: 22.5` on the
-backend. Not run yet: its output will be saved as `evidence/RCA-002/repro_curl_output.txt`.
+Run on 2026-11-28 13:13:37Z (host): HTTP 200, `request_id` `d06a52f5-96aa-416b-bcc2-c24d008ba5dc`, gateway
+`HVAC_TEMPERATURE_SET: 22.0`, backend `target_temp_c: 22.5`
+([evidence/RCA-002/repro_curl_output.txt](evidence/RCA-002/repro_curl_output.txt),
+DLT lines in [evidence/RCA-002/dlt_curl_repro.txt](evidence/RCA-002/dlt_curl_repro.txt)). Same result as the Robot run,
+so the defect does not depend on the test suite.
 
 ## 3. Evidence
 
@@ -75,6 +78,17 @@ nodes disagree: backend climate.target_temp_c=21.5 (expected 21.5), VHAL HVAC_TE
 [evidence/RCA-002/openapi_half_degree.txt](evidence/RCA-002/openapi_half_degree.txt)): the endpoint description of
 `/climate/start` promises *"16.0 - 28.0 degC, **0.5 degC steps**"*, and the `.proto` delivered with the bench defines
 the raw signal with 0.5 °C per LSB (`45 -> 22.5 degC`). The behaviour observed (1 °C steps) contradicts both.
+
+**Manual reproduction** ([evidence/RCA-002/repro_curl_output.txt](evidence/RCA-002/repro_curl_output.txt)):
+
+```
+POST /climate/start {"target_temp_c": 22.5} -> HTTP 200, request_id d06a52f5-96aa-416b-bcc2-c24d008ba5dc
+gateway  GET :8081/telematics/state  -> "HVAC_TEMPERATURE_SET": 22.0
+backend  GET /vehicle/status         -> "climate":{"active":true,"target_temp_c":22.5,"cabin_temp_c":21.5}
+```
+
+DLT of the same request: `temperature encoded temp_c=22.5 raw=44 quantize=floor_integer` (gateway), then
+`SetClimate received … target_raw=44` (Body ECU).
 
 ### 3.2 ADB (VHAL, journal, logcat)
 
@@ -168,7 +182,6 @@ one reported by the vehicle, which hides the difference from the user. Recorded 
 3. **PCAP** (`traces/pcap/live/tcu_*.pcap` around 12:59:58Z): `SetClimate` with `target_temp_raw=44` for 22.5 °C, and
    the state report the gateway sends to the backend (does it carry `target_temp_c=22.0`? It decides point 5 of
    section 4).
-4. **Output of the manual reproduction** (`evidence/RCA-002/repro_curl.sh`, section 2): written, not run yet.
 
 ## 9. Run history
 

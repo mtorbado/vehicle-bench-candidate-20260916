@@ -56,6 +56,7 @@ Earlier observations (already recorded in other RCAs):
 | RCA-002, `Climate start applies the requested set point` (12:59:58Z) | 22.5 | 22.5 | 22.0 | `9c739688-fd6d-4475-8d1a-944eeb882fa9` |
 | RCA-002, same test (13:00:11Z) | 19.5 | 19.5 | 19.0 | `3dd379fe-5585-416b-881f-fa8c0cc040d7` |
 | RCA-002, `VHAL mirror follows the Body ECU…` (13:00:25Z) | 21.5 | 21.5 | 21.0 | `432fc005-e9ce-4129-8227-af619ed1aa58` |
+| RCA-002, manual `curl` (13:13:43Z) | 22.5 | 22.5 | 22.0 (`HVAC_TEMPERATURE_SET` via `:8081/telematics/state`) | `d06a52f5-96aa-416b-bcc2-c24d008ba5dc` |
 
 ## 3. Evidence
 
@@ -63,6 +64,8 @@ Earlier observations (already recorded in other RCAs):
 
 - RCA-001 manual reproduction ([evidence/RCA-001/repro_curl_output.txt](evidence/RCA-001/repro_curl_output.txt)):
   `"climate":{"active":true,"target_temp_c":35.0,"cabin_temp_c":22.0}` after the next state report.
+- RCA-002 manual reproduction ([evidence/RCA-002/repro_curl_output.txt](evidence/RCA-002/repro_curl_output.txt)):
+  gateway `"HVAC_TEMPERATURE_SET": 22.0`, backend `"target_temp_c":22.5`, side by side, without Robot.
 - RCA-002 failure messages ([evidence/RCA-002/robot_failures.txt](evidence/RCA-002/robot_failures.txt)):
   `backend climate.target_temp_c=22.5 (…), VHAL HVAC_TEMPERATURE_SET=22.0 (…), Body ECU target_temp_c=22.0 (…)`.
 - **Published contract** ([evidence/RCA-003/openapi_status_contract.txt](evidence/RCA-003/openapi_status_contract.txt)):
@@ -97,7 +100,8 @@ Not collected yet (section 8). It is the evidence that decides between the two h
 
 1. **The vehicle side is consistent** (fact): Body ECU and gateway VHAL agree (22.0 / 28.0), and the gateway sends a
    state report after the change (`state report sent … http=204`), which the backend applies (`state report applied`).
-2. **The backend shows another value** (fact): the requested one (22.5 / 35.0), in 4 of 4 observations.
+2. **The backend shows another value** (fact): the requested one (22.5 / 35.0), in 5 of 5 observations
+   (3 Robot rows, 2 manual reproductions).
 3. **Why** (hypothesis, two candidates that the logs cannot separate because the report payload is not logged):
    - a) the backend fills `climate.target_temp_c` from the last value requested by the user instead of the report; or
    - b) the gateway state report does not carry the applied set point, and the backend keeps the requested one.
@@ -130,8 +134,6 @@ contradicting the published contract ("last vehicle state reported by the Telema
 1. **First run of the new test** (section 2).
 2. **PCAP** (`traces/pcap/live/tcu_*.pcap` around 12:59:58Z): body of `POST /internal/vehicle/state-report` right
    after the 22.5 °C command, to decide between hypotheses (a) and (b).
-3. **Manual reproduction with `curl`**: `evidence/RCA-002/repro_curl.sh` prints the gateway mirror and the backend status
-   side by side, so its output also serves this RCA.
 
 ## 9. Run history
 

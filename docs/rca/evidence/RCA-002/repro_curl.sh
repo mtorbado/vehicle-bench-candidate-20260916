@@ -22,9 +22,9 @@ curl -s -X POST -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
 
 sleep 6   # command (< 1 s) + next state report (5 s)
 echo "== 3. gateway VHAL mirror (what the vehicle applied): HVAC_TEMPERATURE_SET"
-curl -s "$GATEWAY/telematics/state" | sed -n 's/.*\("HVAC_TEMPERATURE_SET": *[^,}]*\).*/\1/p'
+curl -s "$GATEWAY/telematics/state" | sed -n 's/.*\("HVAC_TEMPERATURE_SET": *[^,}]*\).*/\1/p'; echo
 echo "== 4. backend status (what the app shows): climate.target_temp_c"
-curl -s -H "X-API-Key: $KEY" "$BACKEND/vehicle/status" | sed -n 's/.*\("climate":{[^}]*}\).*/\1/p'
+curl -s -H "X-API-Key: $KEY" "$BACKEND/vehicle/status" | sed -n 's/.*\("climate":{[^}]*}\).*/\1/p'; echo
 
 echo "== 5. reset the bench again"
 curl -s -X POST -H "X-API-Key: $KEY" "$BACKEND/bench/reset"; echo
