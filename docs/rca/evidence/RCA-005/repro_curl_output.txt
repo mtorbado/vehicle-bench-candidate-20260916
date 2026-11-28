@@ -1,0 +1,37 @@
+# Output of: BACKEND=http://localhost:8001 sh docs/rca/evidence/RCA-005/repro_curl.sh   (host, run by Claude with the tester's permission, 2026-11-28T14:31:41Z)
+== 1. reset the bench (factory state: doors locked)
+{"result":"OK","tcu":{"result":"OK"},"server_time":"2026-11-28T14:31:41.352Z"}
+== 2. 10 cycles of unlock + lock (expected DOOR_LOCK after unlock: 0, after lock: 1)
+-- cycle 1
+unlock  c8a47f0b-a162-48c4-9dd0-d223ccb59294  status=COMPLETED reason=OK           elapsed_ms=415    vehicle "DOOR_LOCK": 0
+lock    891abc8a-7bf2-4cf0-ab79-2379420f922a  status=COMPLETED reason=OK           elapsed_ms=470    vehicle "DOOR_LOCK": 1
+-- cycle 2
+unlock  5aa17a3a-7f27-4bfc-b175-e2059c0ff9e0  status=COMPLETED reason=OK           elapsed_ms=470    vehicle "DOOR_LOCK": 0
+lock    6b2527aa-ac92-469e-8cda-d61f13192725  status=COMPLETED reason=OK           elapsed_ms=332    vehicle "DOOR_LOCK": 1
+-- cycle 3
+unlock  b3ceb81d-3f45-40aa-a3c5-8b16470e5dff  status=COMPLETED reason=OK           elapsed_ms=295    vehicle "DOOR_LOCK": 0
+lock    938cea2a-bbb7-4c6e-879e-200ace949307  status=FAILED    reason=ECU_TIMEOUT  elapsed_ms=606    vehicle "DOOR_LOCK": 0
+-- cycle 4
+unlock  30d005b2-5a65-4a44-ad70-bdad703ac97f  status=COMPLETED reason=OK           elapsed_ms=345    vehicle "DOOR_LOCK": 0
+lock    04a338b0-da9a-44ec-9eae-d1e40dda92f8  status=COMPLETED reason=OK           elapsed_ms=499    vehicle "DOOR_LOCK": 1
+-- cycle 5
+unlock  57e382d4-bdb6-421f-ba2b-762ea11e0ef7  status=FAILED    reason=ECU_TIMEOUT  elapsed_ms=605    vehicle "DOOR_LOCK": 0
+lock    312770f7-eae1-4ecf-8d13-934eea7f1f84  status=COMPLETED reason=OK           elapsed_ms=506    vehicle "DOOR_LOCK": 1
+-- cycle 6
+unlock  c6f29b10-698e-4885-aeb0-880c341c7480  status=COMPLETED reason=OK           elapsed_ms=381    vehicle "DOOR_LOCK": 0
+lock    039e9d90-ef94-4f13-85f8-aac9e3d5c943  status=COMPLETED reason=OK           elapsed_ms=480    vehicle "DOOR_LOCK": 1
+-- cycle 7
+unlock  7fa80bec-7f62-4041-a57c-6ed18120952c  status=COMPLETED reason=OK           elapsed_ms=559    vehicle "DOOR_LOCK": 0
+lock    ddd42417-e7a8-4f63-9ab5-7799556b0f6d  status=COMPLETED reason=OK           elapsed_ms=452    vehicle "DOOR_LOCK": 1
+-- cycle 8
+unlock  b42d2ef0-b43e-4971-bb5a-cd6de43443f0  status=FAILED    reason=ECU_TIMEOUT  elapsed_ms=606    vehicle "DOOR_LOCK": 0
+lock    b09e5a71-f929-42d0-87e4-e9a39610c4a0  status=COMPLETED reason=OK           elapsed_ms=517    vehicle "DOOR_LOCK": 1
+-- cycle 9
+unlock  d6ec67b2-c9e9-4265-b8fe-0316975b20d1  status=COMPLETED reason=OK           elapsed_ms=462    vehicle "DOOR_LOCK": 0
+lock    52440530-4c2f-4158-b8bf-ab5eb1234a9c  status=COMPLETED reason=OK           elapsed_ms=411    vehicle "DOOR_LOCK": 1
+-- cycle 10
+unlock  5220b4ed-262c-4524-9ac3-b046a71615fa  status=COMPLETED reason=OK           elapsed_ms=587    vehicle "DOOR_LOCK": 0
+lock    7fc5aedb-1e0f-4b9b-9258-16555e461c99  status=COMPLETED reason=OK           elapsed_ms=542    vehicle "DOOR_LOCK": 1
+== 3. not COMPLETED: 3 of 20 commands
+== 4. reset the bench again
+{"result":"OK","tcu":{"result":"OK"},"server_time":"2026-11-28T14:32:19.033Z"}

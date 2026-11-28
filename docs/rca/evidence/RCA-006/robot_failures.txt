@@ -1,0 +1,10 @@
+# Robot run of 2026-11-28T14:26:32Z (toolbox, bench_ci.py): robot/tests/03_e2e/central_locking.robot, from results/e2e/output.xml
+# Test: 'Lock and unlock do not change climate or charging' (req:REQ-LCK-004)
+
+2026-11-28T14:27:33.110622  CLIMATE_START bb69305f-31d7-4c79-8df2-7978e3269445 -> COMPLETED (reason=OK)
+2026-11-28T14:27:33.132658  ${BODY_BEFORE} = {'doors_locked': True, 'climate_active': True, 'target_temp_c': 22.0, 'target_temp_raw': 44, 'cabin_temp_c': 19.0, 'charging_state': 'IDLE', 'soc_percent': 42, 'target_soc_percent': 80, 'power_kw': 0....
+2026-11-28T14:27:34.256892  UNLOCK 36eba659-0460-4339-8389-070c5f9c5ea0 -> FAILED (reason=ECU_TIMEOUT)
+2026-11-28T14:27:35.395262  LOCK bb68fe68-fca9-41ad-8b5b-5819e87a6501 -> COMPLETED (reason=OK)
+2026-11-28T14:27:37.407363  ${after} = {'doors_locked': True, 'climate_active': False, 'target_temp_c': 22.0, 'target_temp_raw': 44, 'cabin_temp_c': 19.5, 'charging_state': 'IDLE', 'soc_percent': 42, 'target_soc_percent': 80, 'power_kw': 0...
+
+Test failure: climate_active changed by lock/unlock: before True, after False: False != True

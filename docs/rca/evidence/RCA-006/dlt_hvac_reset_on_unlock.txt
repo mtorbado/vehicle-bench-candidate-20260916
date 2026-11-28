@@ -1,0 +1,19 @@
+# DLT lines of the climate state around the door commands, Body ECU and gateway, time ordered.
+# Command: awk '$1 >= <from> && $1 <= <to>' traces/logs/{body_ecu,tcu}.dlt | grep -E 'BCM4 BODY (LOCK|HVAC)|TCU  CMD|TCU  SYNC' | sort
+
+## Robot run, test 'Lock and unlock do not change climate or charging' (unlock 36eba659, lock bb68fe68)
+2026-11-28T14:27:33.152550Z 033605.674 TCU1 TCU  CMD  INFO  0x8EBB remote command received req=36eba659-0460-4339-8389-070c5f9c5ea0 command=UNLOCK params={}
+2026-11-28T14:27:33.154075Z 033607.589 BCM4 BODY LOCK INFO  0x2222 SetDoorLock received req=36eba659-0460-4339-8389-070c5f9c5ea0 action=UNLOCK actuation_ms=667
+2026-11-28T14:27:33.756505Z 033608.191 BCM4 BODY LOCK WARN  0x2223 requester cancelled the stream, actuation continues req=36eba659-0460-4339-8389-070c5f9c5ea0 action=UNLOCK
+2026-11-28T14:27:33.758975Z 033606.280 TCU1 TCU  CMD  ERROR 0x8EBE command finished req=36eba659-0460-4339-8389-070c5f9c5ea0 command=UNLOCK result=FAILED reason=ECU_TIMEOUT elapsed_ms=605
+2026-11-28T14:27:33.778661Z 033606.300 TCU1 TCU  SYNC INFO  0x8EC0 body state changed seq=2 door_lock=1 hvac_on=1 hvac_set=22.0 chg=IDLE soc=42
+2026-11-28T14:27:33.822192Z 033608.257 BCM4 BODY HVAC INFO  0x2225 pre-conditioning ended req=36eba659-0460-4339-8389-070c5f9c5ea0 reason=door_unlock cal=hvac_reset_on_door_unlock
+2026-11-28T14:27:33.822471Z 033608.257 BCM4 BODY LOCK INFO  0x2226 SetDoorLock done req=36eba659-0460-4339-8389-070c5f9c5ea0 doors_locked=False elapsed_ms=668
+2026-11-28T14:27:34.283579Z 033606.805 TCU1 TCU  CMD  INFO  0x8EC3 remote command received req=bb68fe68-fca9-41ad-8b5b-5819e87a6501 command=LOCK params={}
+2026-11-28T14:27:34.285168Z 033608.720 BCM4 BODY LOCK INFO  0x2227 SetDoorLock received req=bb68fe68-fca9-41ad-8b5b-5819e87a6501 action=LOCK actuation_ms=552
+2026-11-28T14:27:34.445024Z 033606.966 TCU1 TCU  SYNC INFO  0x8EC5 body state changed seq=3 door_lock=0 hvac_on=0 hvac_set=22.0 chg=IDLE soc=42
+2026-11-28T14:27:34.839051Z 033609.274 BCM4 BODY LOCK INFO  0x2229 SetDoorLock done req=bb68fe68-fca9-41ad-8b5b-5819e87a6501 doors_locked=True elapsed_ms=553
+2026-11-28T14:27:34.844222Z 033607.365 TCU1 TCU  CMD  INFO  0x8EC8 command finished req=bb68fe68-fca9-41ad-8b5b-5819e87a6501 command=LOCK result=COMPLETED reason=OK elapsed_ms=559
+2026-11-28T14:27:34.858495Z 033607.380 TCU1 TCU  SYNC INFO  0x8ECA body state changed seq=4 door_lock=1 hvac_on=0 hvac_set=22.0 chg=IDLE soc=42
+2026-11-28T14:27:37.468902Z 033609.990 TCU1 TCU  CMD  WARN  0x8ECD bench reset requested
+2026-11-28T14:27:37.471866Z 033609.993 TCU1 TCU  SYNC INFO  0x8ECE body state changed seq=0 door_lock=1 hvac_on=0 hvac_set=22.0 chg=IDLE soc=42

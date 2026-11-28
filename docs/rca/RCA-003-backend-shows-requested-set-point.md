@@ -6,7 +6,7 @@
 | Severity | S3 degraded: the app shows a set point the vehicle does not have, which hides RCA-001 and RCA-002 from the user |
 | Component suspected | backend (CVB_API_1.8.3): source of `climate.target_temp_c` in `GET /vehicle/status` |
 | Detected by | `03_e2e/climate.robot` › `Backend shows the set point applied by the Body ECU` |
-| Reproducibility | always: failed in 2 of 2 runs (last run 2026-11-28T13:52:45: FAIL) |
+| Reproducibility | always: failed in 3 of 3 runs (last run 2026-11-28T14:26:32: FAIL) |
 | Build | TCU_GW2_SW_4.12.0, CVB_API_1.8.3, BCM4_SW_2.7.1 |
 
 ## 0. How it was found
@@ -170,4 +170,5 @@ Appended by `update_rca_reproducibility.py` (skill `record-rca`); do not edit by
 |---|---|---|---|---|
 | 2026-11-28T13:15:30 | toolbox | `03_e2e/climate.robot` › Backend shows the set point applied by the Body ECU | FAIL | - |
 | 2026-11-28T13:52:45 | toolbox | `03_e2e/climate.robot` › Backend shows the set point applied by the Body ECU | FAIL | - |
+| 2026-11-28T14:26:32 | toolbox | `03_e2e/climate.robot` › Backend shows the set point applied by the Body ECU | FAIL | - |
 <!-- run-history:end -->

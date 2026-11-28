@@ -1,0 +1,69 @@
+# Every door command of the e2e Robot run (14:26:32Z-14:30Z): actuation time announced by the Body ECU
+# ('SetDoorLock received ... actuation_ms=') vs result of the gateway ('command finished ... result= elapsed_ms=').
+# Gateway deadline for SetDoorLock in all of them: deadline_ms=600 ('SetDoorLock -> ... deadline_ms=600', 47 of 47).
+# Commands: grep 'SetDoorLock received' traces/logs/body_ecu.dlt ; grep 'command finished' traces/logs/tcu.dlt (same window)
+
+Body ECU received (UTC)      request_id                            action  actuation_ms  gateway result reason       elapsed_ms
+2026-11-28T14:26:33.160256Z  e1d44258-5244-495b-b2a8-c7e7a71fb454  UNLOCK           354  COMPLETED      OK                  359
+2026-11-28T14:26:33.738663Z  6e6cb291-53ac-4cf1-bd57-5913dad0145f  LOCK             284  COMPLETED      OK                  292
+2026-11-28T14:26:34.913307Z  7f595df6-8775-4790-9f36-5803572f0492  LOCK             329  COMPLETED      OK                  335
+2026-11-28T14:26:35.502277Z  88ae2aac-ff3b-45b1-94dc-02e42bf1ab18  UNLOCK           562  COMPLETED      OK                  566
+2026-11-28T14:26:36.819933Z  d954b383-a7cb-4dad-aa9e-828d0fed6f13  UNLOCK           791  FAILED         ECU_TIMEOUT         603
+2026-11-28T14:26:39.485336Z  f48527e4-8a9f-47a2-b231-a3aa8f3482c2  LOCK             671  FAILED         ECU_TIMEOUT         603
+2026-11-28T14:26:42.124970Z  2f4a4fcc-50a2-4c36-a0de-82590f62d126  UNLOCK           338  COMPLETED      OK                  345
+2026-11-28T14:26:42.700912Z  7281887c-ee37-4b48-8e90-aef410a065c7  LOCK             588  COMPLETED      OK                  591
+2026-11-28T14:26:43.815091Z  fa024f07-b1f8-4e3d-aca7-5ab13dd843b1  UNLOCK           308  COMPLETED      OK                  314
+2026-11-28T14:26:44.391356Z  bb619f2b-8377-4046-b2f5-2ecfa6ba2c53  LOCK             584  COMPLETED      OK                  588
+2026-11-28T14:26:45.528327Z  330babbb-6cc7-4023-81a5-dc8019888593  UNLOCK           666  FAILED         ECU_TIMEOUT         604
+2026-11-28T14:26:48.186326Z  884c2857-85b7-4960-aa70-21853d500bf1  LOCK             378  COMPLETED      OK                  385
+2026-11-28T14:26:48.784981Z  c8bad09c-d296-4478-9977-cd907c37785e  UNLOCK           707  FAILED         ECU_TIMEOUT         605
+2026-11-28T14:26:51.412564Z  5c969756-5671-481c-a564-b9a9ed7450bd  LOCK             590  COMPLETED      OK                  597
+2026-11-28T14:26:52.537201Z  aee980a6-7406-4f34-9ae0-a88552cf346a  UNLOCK           555  COMPLETED      OK                  559
+2026-11-28T14:26:53.653984Z  e2c6fcc6-90a1-47bf-a456-5c24450e6a9c  LOCK             262  COMPLETED      OK                  268
+2026-11-28T14:26:54.252366Z  ce11293f-3cb9-458b-aae7-ae94dd1b4232  UNLOCK           783  FAILED         ECU_TIMEOUT         605
+2026-11-28T14:26:56.905701Z  188b1438-e905-4726-a151-9b43ec78d6db  LOCK             258  COMPLETED      OK                  266
+2026-11-28T14:26:57.502364Z  eb9c0389-f2d3-447e-b4a1-b5d73bec4205  UNLOCK           557  COMPLETED      OK                  559
+2026-11-28T14:26:58.601386Z  b67b7871-a493-4c93-b3c0-0ca9f05254eb  LOCK             378  COMPLETED      OK                  384
+2026-11-28T14:26:59.193680Z  16d624b5-800b-40c0-8417-65737fb270d9  UNLOCK           787  FAILED         ECU_TIMEOUT         606
+2026-11-28T14:27:01.853250Z  47aec136-3594-4464-b5a4-0790c05476c9  LOCK             682  FAILED         ECU_TIMEOUT         605
+2026-11-28T14:27:04.523494Z  204fe2c2-532c-4a8e-a612-b6f940540019  UNLOCK           564  COMPLETED      OK                  567
+2026-11-28T14:27:05.648932Z  53b6e198-414c-4e4b-b648-d602e6a40e0f  LOCK             688  FAILED         ECU_TIMEOUT         605
+2026-11-28T14:27:08.310019Z  41c0b3a3-920f-4b9b-a65b-ac04ac1bd361  UNLOCK           473  COMPLETED      OK                  481
+2026-11-28T14:27:08.892573Z  b9f97a58-d742-410e-8d72-cfa174cb2951  LOCK             443  COMPLETED      OK                  449
+2026-11-28T14:27:09.440937Z  1a24cd01-d42d-49dd-af11-61b8602898be  UNLOCK           406  COMPLETED      OK                  413
+2026-11-28T14:27:10.031636Z  e8cd1702-2ec3-4c76-b111-bcc7a0b755a8  LOCK             609  FAILED         ECU_TIMEOUT         605
+2026-11-28T14:27:12.717440Z  6977bbff-651e-441d-a6c2-a22c8de37741  UNLOCK           290  COMPLETED      OK                  296
+2026-11-28T14:27:13.302106Z  d72bfe4b-9493-40ed-8b97-0e59b3cefc89  LOCK             763  FAILED         ECU_TIMEOUT         605
+2026-11-28T14:27:15.937820Z  f9136794-6194-4180-9dcd-8015bb5a3d58  UNLOCK           397  COMPLETED      OK                  403
+2026-11-28T14:27:16.522361Z  06d79c10-1ea2-4146-86a1-6930d3c32934  LOCK             559  COMPLETED      OK                  563
+2026-11-28T14:27:17.642842Z  cc479d52-1ac0-421d-ba13-a01875307059  UNLOCK           345  COMPLETED      OK                  352
+2026-11-28T14:27:18.235398Z  c0829ef5-45de-4254-a38c-cdd4c33e2089  LOCK             284  COMPLETED      OK                  291
+2026-11-28T14:27:18.808856Z  0397a855-9ca5-4974-993e-75c48ee256aa  UNLOCK           389  COMPLETED      OK                  395
+2026-11-28T14:27:19.387896Z  c987aedc-0e05-4427-bf61-2bb68c373b09  LOCK             767  FAILED         ECU_TIMEOUT         605
+2026-11-28T14:27:22.035905Z  a91576b4-0457-42b1-8a93-46701c68a88b  UNLOCK           274  COMPLETED      OK                  280
+2026-11-28T14:27:22.615283Z  34a323d6-f961-49d4-8380-2a07ddb79d5f  LOCK             478  COMPLETED      OK                  486
+2026-11-28T14:27:23.212420Z  ce16ce53-b230-45ea-9f73-ab375395046f  UNLOCK           692  FAILED         ECU_TIMEOUT         604
+2026-11-28T14:27:25.873432Z  ad9743ff-ba49-47cd-bd17-30a7d63ea8ec  LOCK             532  COMPLETED      OK                  539
+2026-11-28T14:27:26.997882Z  27bc23e4-f02f-4752-ba62-74f8f5db896c  UNLOCK           447  COMPLETED      OK                  453
+2026-11-28T14:27:27.569817Z  d8d1c66f-c7dd-4514-9a1c-10ba14b67b59  LOCK             548  COMPLETED      OK                  556
+2026-11-28T14:27:28.699294Z  085a257a-0327-468a-9ba2-738f27b551a9  UNLOCK           599  FAILED         ECU_TIMEOUT         605
+2026-11-28T14:27:31.354689Z  12804d96-59ad-4cfe-8168-521f9e2a714c  LOCK             544  COMPLETED      OK                  551
+2026-11-28T14:27:33.154075Z  36eba659-0460-4339-8389-070c5f9c5ea0  UNLOCK           667  FAILED         ECU_TIMEOUT         605
+2026-11-28T14:27:34.285168Z  bb68fe68-fca9-41ad-8b5b-5819e87a6501  LOCK             552  COMPLETED      OK                  559
+2026-11-28T14:29:37.894156Z  01d87b93-e0be-4327-a7db-7261ff3ea26e  UNLOCK           620  FAILED         ECU_TIMEOUT         605
+
+Total 47: FAILED 15 (actuation 599-791 ms), COMPLETED 32 (actuation 258-590 ms).
+Every command with actuation >= 599 ms FAILED with ECU_TIMEOUT after ~603 ms; every command <= 590 ms COMPLETED.
+
+## Full trace of one FAILED command (req=d954b383-a7cb-4dad-aa9e-828d0fed6f13, UNLOCK, actuation 791 ms)
+2026-11-28T14:26:36.807588Z 033546.999 CLD1 API  CMD  INFO  0x3AE7 dispatching to vehicle req=d954b383-a7cb-4dad-aa9e-828d0fed6f13 command=UNLOCK tcu=http://ecu-gateway:8081
+2026-11-28T14:26:36.818401Z 033549.339 TCU1 TCU  CMD  INFO  0x8D5F remote command received req=d954b383-a7cb-4dad-aa9e-828d0fed6f13 command=UNLOCK params={}
+2026-11-28T14:26:36.818986Z 033549.340 TCU1 TCU  GRPC INFO  0x8D60 SetDoorLock -> req=d954b383-a7cb-4dad-aa9e-828d0fed6f13 deadline_ms=600 peer=body-ecu:50051
+2026-11-28T14:26:36.819902Z 033547.011 CLD1 API  CMD  INFO  0x3AE8 accepted by tcu req=d954b383-a7cb-4dad-aa9e-828d0fed6f13 tcu_result=QUEUED queue_depth=1
+2026-11-28T14:26:36.819933Z 033551.255 BCM4 BODY LOCK INFO  0x217D SetDoorLock received req=d954b383-a7cb-4dad-aa9e-828d0fed6f13 action=UNLOCK actuation_ms=791
+2026-11-28T14:26:37.422062Z 033549.943 TCU1 TCU  GRPC ERROR 0x8D62 SetDoorLock failed req=d954b383-a7cb-4dad-aa9e-828d0fed6f13 grpc_code=DEADLINE_EXCEEDED elapsed_ms=603 detail=Deadline Exceeded
+2026-11-28T14:26:37.422123Z 033551.857 BCM4 BODY LOCK WARN  0x217E requester cancelled the stream, actuation continues req=d954b383-a7cb-4dad-aa9e-828d0fed6f13 action=UNLOCK
+2026-11-28T14:26:37.422706Z 033549.944 TCU1 TCU  CMD  ERROR 0x8D63 command finished req=d954b383-a7cb-4dad-aa9e-828d0fed6f13 command=UNLOCK result=FAILED reason=ECU_TIMEOUT elapsed_ms=603
+2026-11-28T14:26:37.424853Z 033547.616 CLD1 API  TLM  ERROR 0x3AEC command result req=d954b383-a7cb-4dad-aa9e-828d0fed6f13 status=FAILED reason=ECU_TIMEOUT elapsed_ms=603
+2026-11-28T14:26:37.425590Z 033549.947 TCU1 TCU  CLD  DEBUG 0x8D64 result reported to backend req=d954b383-a7cb-4dad-aa9e-828d0fed6f13 http=204
+2026-11-28T14:26:37.611923Z 033552.047 BCM4 BODY LOCK INFO  0x2180 SetDoorLock done req=d954b383-a7cb-4dad-aa9e-828d0fed6f13 doors_locked=False elapsed_ms=791
