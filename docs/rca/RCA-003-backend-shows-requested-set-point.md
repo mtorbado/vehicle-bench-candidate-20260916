@@ -136,9 +136,14 @@ Not collected yet (section 8). It is the evidence that decides between the two h
    `target_temp_c: 22.0`, it is (a), a backend defect.
 5. Consequence (fact): this hides RCA-001 and RCA-002 from the user: the app shows 35.0 / 22.5 and `COMPLETED / OK`.
 
+**Decided by PCAP** ([evidence/RCA-003/pcap_s02_state_report.txt](evidence/RCA-003/pcap_s02_state_report.txt)): in
+`traces/samples/S02_climate_preconditioning.pcap` (22.5 °C requested) the gateway state report (frames 70, 112) carries
+`target_temp_c: 22.0`, and the backend answers `GET /vehicle/status` (frame 191) with `22.5`. The backend receives the
+vehicle value and does not show it: **hypothesis (a) confirmed, backend defect**.
+
 ## 5. Root cause
 
-Hypothesis (a), to be confirmed with the PCAP: the backend builds `climate.target_temp_c` of `GET /vehicle/status`
+Confirmed by PCAP (section 4): the backend builds `climate.target_temp_c` of `GET /vehicle/status`
 from the set point requested through `POST /climate/start` instead of from the last state report of the vehicle,
 contradicting the published contract ("last vehicle state reported by the Telematics ECU").
 

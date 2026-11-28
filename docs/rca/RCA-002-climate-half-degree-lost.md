@@ -183,6 +183,8 @@ one reported by the vehicle, which hides the difference from the user. Recorded 
    the state report the gateway sends to the backend (does it carry `target_temp_c=22.0`? It decides point 5 of
    section 4).
 
+**PCAP collected** ([evidence/RCA-002/pcap_s02_state_report.txt](evidence/RCA-002/pcap_s02_state_report.txt)): PCAP S02: state report target_temp_c 22.0 (frame 70) vs 22.5 in the reference (frame 65).
+
 ## 9. Run history
 
 Appended by `update_rca_reproducibility.py` (skill `record-rca`); do not edit by hand.

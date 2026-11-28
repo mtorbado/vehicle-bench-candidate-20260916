@@ -155,6 +155,8 @@ gateway calibration (`door_lock_ack_timeout_ms` in `/vendor/etc/calibration/tcu_
 2. **PCAP with frame numbers**: the 5 `RST_STREAM` of the sample S01 capture, matched to their `SetDoorLock` calls, vs 0 in
    the golden reference; when the PCAP test runs it adds the run to this RCA.
 
+**PCAP collected** ([evidence/RCA-005/pcap_s01_rst_stream.txt](evidence/RCA-005/pcap_s01_rst_stream.txt)): PCAP S01: 5 RST_STREAM by the gateway ~603 ms after their SetDoorLock (frames 321, 442, 831, 1064, 1185), 0 in the reference.
+
 ## 9. Run history
 
 Appended by `update_rca_reproducibility.py` (skill `record-rca`); do not edit by hand.

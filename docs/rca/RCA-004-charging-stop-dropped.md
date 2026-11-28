@@ -169,6 +169,8 @@ calibration (`/vendor/etc/calibration/tcu_cal.json`) rather than fixed in the so
 4. **PCAP**: S03 of this build vs the golden reference: `POST /telematics/command` with `CHARGING_STOP` present in both,
    `SetCharging` (stop) to the Body ECU present only in the reference.
 
+**PCAP collected** ([evidence/RCA-004/pcap_s03_charging_stop.txt](evidence/RCA-004/pcap_s03_charging_stop.txt)): PCAP S03: CHARGING_STOP frame 206 with no SetCharging after it; the reference forwards the same name (frame 179 -> SetCharging 185).
+
 ## 9. Run history
 
 Appended by `update_rca_reproducibility.py` (skill `record-rca`); do not edit by hand.

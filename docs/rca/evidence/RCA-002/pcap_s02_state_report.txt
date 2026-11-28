@@ -1,0 +1,9 @@
+# tshark (toolbox, --no-deps, reads only files): -d tcp.port==50051,http2. Captures: traces/samples (this build) and traces/reference (golden), scenario runner, gateway namespace.
+# RCA-002/RCA-003: S02 climate start 22.5 degC. Decoded HTTP bodies.
+samples   frame 20  POST /telematics/command CLIMATE_START {target_temp_c: 22.5}
+samples   frame 70  POST /internal/vehicle/state-report climate {active: true, target_temp_c: 22.0}  (also frame 112)
+samples   frame 191 GET /vehicle/status response climate {active: true, target_temp_c: 22.5} source=telematics_report
+reference frame 13  POST /telematics/command CLIMATE_START {target_temp_c: 22.5}
+reference frame 65  POST /internal/vehicle/state-report climate {active: true, target_temp_c: 22.5}  (also frame 128)
+reference frame 189 GET /vehicle/status response climate {target_temp_c: 22.5}
+Finding: this build's gateway reports 22.0 (RCA-002); the backend receives 22.0 and still shows 22.5 (RCA-003, backend).
