@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Tests" tests="28" errors="0" failures="11" skipped="0" time="358.066" timestamp="2026-11-28T18:16:09.350173">
+<testsuite name="01 Smoke" tests="3" errors="0" failures="0" skipped="0" time="1.254" timestamp="2026-11-28T18:16:09.382950">
+<testsuite name="Api Contract" tests="1" errors="0" failures="0" skipped="0" time="0.363" timestamp="2026-11-28T18:16:09.384587">
+<testcase classname="Tests.01 Smoke.Api Contract" name="Backend reports the expected vehicle" time="0.077">
+</testcase>
+<properties>
+<property name="Documentation" value="Feature: REST API contract of the backend"/>
+</properties>
+</testsuite>
+<testsuite name="Body Ecu Interaction" tests="1" errors="0" failures="0" skipped="0" time="0.073" timestamp="2026-11-28T18:16:09.748456">
+<testcase classname="Tests.01 Smoke.Body Ecu Interaction" name="Body ECU answers state requests" time="0.058">
+</testcase>
+<properties>
+<property name="Documentation" value="Feature: Gateway / Body ECU interaction&#10;Verifies the supplier claim KI-217 (&quot;slow heartbeats are cosmetic&quot;)."/>
+</properties>
+</testsuite>
+<testsuite name="Gateway Adb" tests="1" errors="0" failures="0" skipped="0" time="0.814" timestamp="2026-11-28T18:16:09.822437">
+<testcase classname="Tests.01 Smoke.Gateway Adb" name="Gateway is booted and reachable over ADB" time="0.799">
+</testcase>
+<properties>
+<property name="Documentation" value="Feature: Gateway diagnostics over ADB"/>
+</properties>
+</testsuite>
+</testsuite>
+<testsuite name="02 Api" tests="8" errors="0" failures="2" skipped="0" time="13.356" timestamp="2026-11-28T18:16:10.638117">
+<testsuite name="Api Contract" tests="6" errors="0" failures="1" skipped="0" time="10.977" timestamp="2026-11-28T18:16:10.641219">
+<testcase classname="Tests.02 Api.Api Contract" name="Protected endpoints reject requests without API key" time="0.915">
+</testcase>
+<testcase classname="Tests.02 Api.Api Contract" name="Command endpoint returns the accepted contract and reaches final status" time="9.075">
+<failure message="Keyword 'Command Should Be Terminal' failed after retrying for 5 seconds. The last error was: command 38c35c52-f9e8-4f38-8abf-b276843eacd7 is still ACCEPTED" type="AssertionError"/>
+</testcase>
+<testcase classname="Tests.02 Api.Api Contract" name="Unknown command id returns 404" time="0.062">
+</testcase>
+<testcase classname="Tests.02 Api.Api Contract" name="Vehicle status contains all mandatory fields" time="0.129">
+</testcase>
+<testcase classname="Tests.02 Api.Api Contract" name="Vehicle status is fresh when the vehicle is connected" time="0.684">
+</testcase>
+<testcase classname="Tests.02 Api.Api Contract" name="OpenAPI document is published" time="0.079">
+</testcase>
+<properties>
+<property name="Documentation" value="Feature: REST API contract of the backend"/>
+</properties>
+</testsuite>
+<testsuite name="Charging" tests="1" errors="0" failures="0" skipped="0" time="2.019" timestamp="2026-11-28T18:16:21.619395">
+<testcase classname="Tests.02 Api.Charging" name="Charging target outside the allowed range is rejected" time="2.004">
+</testcase>
+<properties>
+<property name="Documentation" value="Feature: Remote charging"/>
+</properties>
+</testsuite>
+<testsuite name="Climate" tests="1" errors="0" failures="1" skipped="0" time="0.355" timestamp="2026-11-28T18:16:23.638746">
+<testcase classname="Tests.02 Api.Climate" name="Climate set point outside the allowed range is rejected" time="0.338">
+<failure message="Several failures occurred:&#10;&#10;1) POST /climate/start -&gt; 200 {&quot;request_id&quot;:&quot;424721c9-2b26-4948-aa4c-02fece6774a2&quot;,&quot;command&quot;:&quot;CLIMATE_START&quot;,&quot;status&quot;:&quot;ACCEPTED&quot;,&quot;submitted_at&quot;:&quot;2026-11-28T18:16:23.715Z&quot;,&quot;message&quot;:&quot;command queued on vehicle; poll /vehicle/commands/{request_id}&quot;}: 200 != 422&#10;&#10;2) POST /climate/start -&gt; 200 {&quot;request_id&quot;:&quot;935d4351-2bc5-4981-8892-9946de2c6f02&quot;,&quot;command&quot;:&quot;CLIMATE_START&quot;,&quot;status&quot;:&quot;ACCEPTED&quot;,&quot;submitted_at&quot;:&quot;2026-11-28T18:16:23.787Z&quot;,&quot;message&quot;:&quot;command queued on vehicle; poll /vehicle/commands/{request_id}&quot;}: 200 != 422&#10;&#10;3) POST /climate/start -&gt; 200 {&quot;request_id&quot;:&quot;e552508f-6c1b-44c3-b180-888be8d5ac3f&quot;,&quot;command&quot;:&quot;CLIMATE_START&quot;,&quot;status&quot;:&quot;ACCEPTED&quot;,&quot;submitted_at&quot;:&quot;2026-11-28T18:16:23.872Z&quot;,&quot;message&quot;:&quot;command queued on vehicle; poll /vehicle/commands/{request_id}&quot;}: 200 != 422&#10;&#10;4) POST /climate/start -&gt; 200 {&quot;request_id&quot;:&quot;957599e9-e4cf-4187-aa0a-2c19be81f42d&quot;,&quot;command&quot;:&quot;CLIMATE_START&quot;,&quot;status&quot;:&quot;ACCEPTED&quot;,&quot;submitted_at&quot;:&quot;2026-11-28T18:16:23.958Z&quot;,&quot;message&quot;:&quot;command queued on vehicle; poll /vehicle/commands/{request_id}&quot;}: 200 != 422" type="AssertionError"/>
+</testcase>
+<properties>
+<property name="Documentation" value="Feature: HVAC pre-conditioning"/>
+</properties>
+</testsuite>
+</testsuite>
+<testsuite name="03 E2E" tests="11" errors="0" failures="6" skipped="0" time="193.203" timestamp="2026-11-28T18:16:23.995699">
+<testsuite name="Central Locking" tests="4" errors="0" failures="2" skipped="0" time="62.279" timestamp="2026-11-28T18:16:23.997846">
+<testcase classname="Tests.03 E2E.Central Locking" name="Lock command locks the doors on all nodes" time="2.784">
+</testcase>
+<testcase classname="Tests.03 E2E.Central Locking" name="Unlock command unlocks the doors on all nodes" time="2.099">
+</testcase>
+<testcase classname="Tests.03 E2E.Central Locking" name="Lock and unlock cycles never fail" time="53.566">
+<failure message="13 of 40 lock/unlock commands not COMPLETED: 13 != 0" type="AssertionError"/>
+</testcase>
+<testcase classname="Tests.03 E2E.Central Locking" name="Lock and unlock do not change climate or charging" time="3.810">
+<failure message="climate_active changed by lock/unlock: before True, after False: False != True" type="AssertionError"/>
+</testcase>
+<properties>
+<property name="Documentation" value="Feature: Central locking"/>
+</properties>
+</testsuite>
+<testsuite name="Charging" tests="3" errors="0" failures="1" skipped="0" time="79.347" timestamp="2026-11-28T18:17:26.278267">
+<testcase classname="Tests.03 E2E.Charging" name="Charging start charges towards the target" time="24.242">
+</testcase>
+<testcase classname="Tests.03 E2E.Charging" name="Charging stop stops charging on all nodes" time="30.231">
+<failure message="Several failures occurred:&#10;&#10;1) Keyword 'Command Should Be Terminal' failed after retrying for 5 seconds. The last error was: command b948ee0b-08f6-4c87-910e-d574fe2f9faf is still ACCEPTED&#10;&#10;2) Keyword 'Command Should Be Terminal' failed after retrying for 5 seconds. The last error was: command 68d771d0-8f53-45e4-831f-c57ebd49274c is still ACCEPTED&#10;&#10;3) Keyword 'Command Should Be Terminal' failed after retrying for 5 seconds. The last error was: command 555288cc-d743-4c13-bc8b-dc9d59e719d5 is still ACCEPTED&#10;&#10;4) Keyword 'Command Should Be Terminal' failed after retrying for 5 seconds. The last error was: command 53ddc67c-0741-494c-84c6-728d81be1386 is still ACCEPTED&#10;&#10;5) Keyword 'Command Should Be Terminal' failed after retrying for 5 seconds. The last error was: command d9e3f6ce-5378-4873-b8cd-d9c9cd5e392e is still ACCEPTED" type="AssertionError"/>
+</testcase>
+<testcase classname="Tests.03 E2E.Charging" name="Charging completes when the target is reached" time="24.856">
+</testcase>
+<properties>
+<property name="Documentation" value="Feature: Remote charging"/>
+</properties>
+</testsuite>
+<testsuite name="Climate" tests="3" errors="0" failures="2" skipped="0" time="36.931" timestamp="2026-11-28T18:18:45.626171">
+<testcase classname="Tests.03 E2E.Climate" name="Climate start applies the requested set point" time="25.450">
+<failure message="Several failures occurred:&#10;&#10;1) Keyword 'All Nodes Should Report' failed after retrying for 10 seconds. The last error was: nodes disagree: backend climate.target_temp_c=22.5 (expected 22.5), VHAL HVAC_TEMPERATURE_SET=22.0 (expected 22.5), Body ECU target_temp_c=22.0 (expected 22.5)&#10;&#10;2) Keyword 'All Nodes Should Report' failed after retrying for 10 seconds. The last error was: nodes disagree: backend climate.target_temp_c=19.5 (expected 19.5), VHAL HVAC_TEMPERATURE_SET=19.0 (expected 19.5), Body ECU target_temp_c=19.0 (expected 19.5)" type="AssertionError"/>
+</testcase>
+<testcase classname="Tests.03 E2E.Climate" name="Climate stop stops pre-conditioning on all nodes" time="1.384">
+</testcase>
+<testcase classname="Tests.03 E2E.Climate" name="Backend shows the set point applied by the Body ECU" time="10.079">
+<failure message="Keyword 'Backend Set Point Should Equal Body Ecu' failed after retrying for 10 seconds. The last error was: backend climate.target_temp_c=35.0, Body ECU target_temp_c=28.0 (raw 56)" type="AssertionError"/>
+</testcase>
+<properties>
+<property name="Documentation" value="Feature: HVAC pre-conditioning"/>
+</properties>
+</testsuite>
+<testsuite name="Gateway Adb" tests="1" errors="0" failures="1" skipped="0" time="14.637" timestamp="2026-11-28T18:19:22.559157">
+<testcase classname="Tests.03 E2E.Gateway Adb" name="VHAL mirror follows the Body ECU for doors, climate and chargings" time="14.615">
+<failure message="Keyword 'All Nodes Should Report' failed after retrying for 10 seconds. The last error was: nodes disagree: backend climate.target_temp_c=21.5 (expected 21.5), VHAL HVAC_TEMPERATURE_SET=21.0 (expected 21.5), Body ECU target_temp_c=21.0 (expected 21.5)" type="AssertionError"/>
+</testcase>
+<properties>
+<property name="Documentation" value="Feature: Gateway diagnostics over ADB"/>
+</properties>
+</testsuite>
+</testsuite>
+<testsuite name="04 Diagnostics" tests="6" errors="0" failures="3" skipped="0" time="150.215" timestamp="2026-11-28T18:19:37.199293">
+<testsuite name="Body Ecu Interaction" tests="2" errors="0" failures="1" skipped="0" time="129.055" timestamp="2026-11-28T18:19:37.201514">
+<testcase classname="Tests.04 Diagnostics.Body Ecu Interaction" name="Heartbeat latency warnings stay below ten percent" time="120.091">
+</testcase>
+<testcase classname="Tests.04 Diagnostics.Body Ecu Interaction" name="Gateway forwards every command exactly once" time="8.953">
+<failure message="Keyword 'Command Should Be Terminal' failed after retrying for 5 seconds. The last error was: command a54a0136-48f1-426b-82b7-834a5aa733e4 is still ACCEPTED" type="AssertionError"/>
+</testcase>
+<properties>
+<property name="Documentation" value="Feature: Gateway / Body ECU interaction&#10;Verifies the supplier claim KI-217 (&quot;slow heartbeats are cosmetic&quot;)."/>
+</properties>
+</testsuite>
+<testsuite name="Grpc Deadlines" tests="2" errors="0" failures="1" skipped="0" time="1.630" timestamp="2026-11-28T18:21:46.258620">
+<testcase classname="Tests.04 Diagnostics.Grpc Deadlines" name="No SetDoorLock stream is cancelled by the gateway" time="0.786">
+<failure message="5 gRPC streams cancelled by the gateway in traces/samples/S01_lock_unlock_cycles.pcap (frame, t, stream, error):&#10;321&#09;3.145015000&#09;99&#09;8&#10;442&#09;4.421334000&#09;105&#09;8&#10;831&#09;7.995355000&#09;123&#09;8&#10;1064&#09;10.296789000&#09;133&#09;8&#10;1185&#09;11.570896000&#09;137,0&#09;8" type="AssertionError"/>
+</testcase>
+<testcase classname="Tests.04 Diagnostics.Grpc Deadlines" name="Golden reference has no cancelled streams" time="0.831">
+</testcase>
+<properties>
+<property name="Documentation" value="Feature: gRPC deadlines on the in-vehicle network"/>
+</properties>
+</testsuite>
+<testsuite name="Logs And Traceability" tests="2" errors="0" failures="1" skipped="0" time="19.524" timestamp="2026-11-28T18:21:47.888990">
+<testcase classname="Tests.04 Diagnostics.Logs And Traceability" name="Every remote command is traceable across nodes" time="11.158">
+<failure message="Keyword 'Command Should Be Terminal' failed after retrying for 5 seconds. The last error was: command a6c2834e-d2bc-48af-b055-3f74e08d30f0 is still ACCEPTED" type="AssertionError"/>
+</testcase>
+<testcase classname="Tests.04 Diagnostics.Logs And Traceability" name="Nominal flows produce no gateway errors" time="8.305">
+</testcase>
+<properties>
+<property name="Documentation" value="Feature: Logging and traceability"/>
+</properties>
+</testsuite>
+</testsuite>
+</testsuite>

@@ -1,7 +1,5 @@
 # Submission
 
-> Borrador: completar al final.
-
 ## How to run
 
 ### On the host
@@ -37,24 +35,50 @@ The job is red when a test fails; with the defects found in this build (`docs/rc
 |---|---|
 | `features/` | Gherkin scenarios, **source of truth** for the tests one folder per requirement category (`REQ-API`, `REQ-LCK`, `REQ-CLI`, `REQ-CHG`, `REQ-ECU`, `REQ-NET`, `REQ-LOG`, `REQ-ADB`); test type in tags (`@smoke`, `@api`, `@e2e`, `@diagnostics`, `@positive`, `@negative`) |
 | `robot/tests/` | Robot suites translated from `features/`, organised by test level: `01_smoke`, `02_api`, `03_e2e`, `04_diagnostics` (the `@smoke/@api/@e2e/@diagnostics` tag of each scenario decides the folder; one suite per feature and level, same base name as the `.feature`) |
-| `robot/resources/steps/` | Gherkin step keywords (one keyword per step text) |
-| `robot/resources/` | one resource per interface (`rest_api`, `adb`, `body_ecu`, `logs`, `pcap`) + `common`, `steps` |
+| `robot/resources/steps.resource` | single entry point imported by every suite (step files + `Bench Suite Setup`) |
+| `robot/resources/steps/` | Gherkin step keywords, one keyword per step text: `bench`, `command`, `vehicle`, `diagnostics` |
+| `robot/resources/` | one resource per interface: `rest_api`, `adb`, `body_ecu`, `logs`, `pcap` |
 | `robot/libraries/` | `BodyEcuLibrary.py` (gRPC), `DltLogLibrary.py` (log parsing) |
 | `robot/variables/` | `bench_local.py` (host), `bench_ci.py` (toolbox) |
 | `docs/TEST_STRATEGY.md` | strategy + traceability |
-| `docs/rca/` | root cause analyses + evidence |
-| `results/` | reports from a real run against this bench |
+| `docs/rca/` | root cause analyses (`RCA-001` … `RCA-006`) + `evidence/` (API, DLT, ADB, PCAP extracts, `curl` reproductions) |
+| `results/` | `report.html`, `log.html`, `output.xml` of the full reference run against this bench (see `docs/TEST_STRATEGY.md` §7) |
+| `.github/workflows/validation.yml` | CI pipeline |
+| `.claude/skills/` | the AI skills used to build and judge the suite (see "AI usage") |
 
 ## Assumptions
-- _..._
+- The bench is a faithful functional replica of the vehicle; the Body ECU over gRPC (`GetBodyState`) is the physical
+  truth, and the gateway VHAL mirror is what the head unit shows.
+- "Within N s" is measured from the HTTP response of the command (docs/REQUIREMENTS.md); timeouts come from the
+  requirements or from documented periods (5 s state report, 2 s heartbeat), never tuned to make a test pass.
+- Test data: valid set points 16.0-28.0 °C in 0.5 °C steps and SOC targets 50-100 %, with whole and half degrees,
+  limits, values just outside, far outside, zero and negative. 35.0 °C is used for REQ-CLI-004 because the Body ECU
+  always applies another value (28.0 °C), so that test does not depend on the half-degree defect.
+- PCAP analysis uses the S01 capture of this build delivered in `traces/samples/` (overridable with an own capture,
+  `BUILD_PCAP_S01`) against the golden one in `traces/reference/`.
+- RCA evidence comes only from observable interfaces (REST, ADB, DLT logs, gRPC, PCAP, OpenAPI). The source code in
+  `env/` was not used as evidence; calibration values were read over ADB on the running gateway.
+- Severities in the RCAs are my proposal (S2 function lost / S3 degraded); none was considered S1 (safety) because the
+  doors and the climate still end in a consistent physical state, but RCA-005 (doors reported "failed" while unlocked)
+  is the closest one and should be reviewed by the safety owner.
 
 ## Defects found
-| Id | Requirement | Summary | RCA |
-|---|---|---|---|
-| | | | |
+Six defects, all reproducible (Reproducibility counted from every run, local and CI, by the `record-rca` script):
+
+| Id | Requirement(s) | Summary | Component | Severity |
+|---|---|---|---|---|
+| [RCA-001](docs/rca/RCA-001-climate-setpoint-not-validated.md) | REQ-CLI-002 | Climate set point outside [16, 28] °C accepted (HTTP 200) and executed; the Body ECU clamps it silently | backend (legacy body schema without limits) | S3 |
+| [RCA-002](docs/rca/RCA-002-climate-half-degree-lost.md) | REQ-CLI-001 | Half degrees lost: 22.5 °C applied as 22.0 °C | gateway calibration `hvac_temp_quantize: floor_integer` | S3 |
+| [RCA-003](docs/rca/RCA-003-backend-shows-requested-set-point.md) | REQ-CLI-004 | Backend shows the requested set point instead of the one reported by the vehicle | backend | S3 |
+| [RCA-004](docs/rca/RCA-004-charging-stop-dropped.md) | REQ-API-003, REQ-ECU-002, REQ-CHG-002 | Charging stop silently dropped (`CHARGING_STOP` vs `CHARGE_STOP`), never completes, charging goes on | gateway calibration `command_map` | S2 |
+| [RCA-005](docs/rca/RCA-005-door-command-timeout.md) | REQ-LCK-003, REQ-NET-001, REQ-LOG-002 | About 1 door command in 3 reported FAILED / ECU_TIMEOUT although the doors moved | gateway calibration `door_lock_ack_timeout_ms: 600` | S2 |
+| [RCA-006](docs/rca/RCA-006-climate-stops-on-unlock.md) | REQ-LCK-004 | Unlocking the doors stops the climate pre-conditioning | Body ECU calibration `hvac_reset_on_door_unlock` | S3 |
+
+Each RCA has the Robot evidence, DLT extracts of the three nodes, ADB and PCAP evidence where applicable, the OpenAPI
+contract excerpt and a `curl` reproduction independent of the suite (`docs/rca/evidence/RCA-00N/`).
 
 ## Time spent
-_..._
+_To be filled by the candidate._
 
 ## AI usage
 Claude (Opus 5.5, Claude desktop app) was used throughout. As I had no previous Robot Framework or

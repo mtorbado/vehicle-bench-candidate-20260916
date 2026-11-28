@@ -5,3 +5,8 @@ traces/pcap/live/
 traces/pcap/scenarios/
 traces/logs/*.dlt
 results/bench/
+
+# local result folders of partial runs; only the reference run at the top of results/ is versioned
+results/*/
+# CI downloads (artefact and logs zips)
+/*.zip
